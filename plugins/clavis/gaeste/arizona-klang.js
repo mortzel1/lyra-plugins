@@ -108,6 +108,8 @@ Clavis.ArizonaKlang = function () {
                 noise(.2, .025, 900, .65, 'bandpass', i * .27);
             }
         }
+        else if(art==='schritt'){noise(.12,.035,['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort)?650:280,schritt%2?.28:-.28,'lowpass');tone(78,.09,.018,0,38);}
+        else if(art==='relais'){tone(340,.08,.025,-.2,110);noise(.12,.03,1600,.2,'highpass');}
         else if (art === 'schritte') {
             for (let i = 0; i < 4; i++) {
                 noise(.13, .075, 350, i % 2 ? .5 : -.5, 'lowpass', i * .5);
@@ -177,7 +179,7 @@ Clavis.ArizonaKlang = function () {
         comp.release.value = .5;
         bus.connect(comp).connect(K.intern.haupt());
         const delay = own(ctx.createDelay(1)), feed = own(ctx.createGain()), wet = own(ctx.createGain()), filter = own(ctx.createBiquadFilter());
-        delay.delayTime.value = ['strasse', 'mast'].includes(ort) ? .12 : .31;
+        delay.delayTime.value = ['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? .12 : .31;
         feed.gain.value = .14;
         wet.gain.value = .1;
         filter.type = 'lowpass';
@@ -187,7 +189,7 @@ Clavis.ArizonaKlang = function () {
         delay.connect(filter).connect(feed).connect(delay);
         const src = own(K.intern.rauschQuelle()), f = own(ctx.createBiquadFilter()), g = own(ctx.createGain());
         f.type = 'lowpass';
-        f.frequency.value = ['strasse', 'mast'].includes(ort) ? 750 : 210;
+        f.frequency.value = ['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? 750 : 210;
         g.gain.value = .027;
         src.connect(f).connect(g).connect(bus);
         src.start();
@@ -205,7 +207,7 @@ Clavis.ArizonaKlang = function () {
                 return;
             schritt++;
             if (schritt % 12 === 0)
-                cue(['strasse', 'mast'].includes(ort) ? 'wind' : 'strom');
+                cue(['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? 'wind' : 'strom');
             if (schritt % 29 === 0 && ['gang', 'archiv', 'beobachtung'].includes(ort))
                 cue('klopfen');
             if (spannung > .5 && schritt % 5 === 0)

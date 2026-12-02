@@ -136,7 +136,43 @@ const ClavisArizonaLogik = (() => {
             throw new Error('Unbekannte JANUS-Aufgabe: ' + art);
         return { p, privat, antworten };
     }
-    function normal(art, rolle, a) {
+    // One physical operation for the entire team; pair/trio cells exchange cross-owned data.
+    function sequenz(art, personen, seed, stufe, trupps) {
+        const n = personen.length;
+        if (n < 2 || n > 8 || new Set(personen.map(p => p.id)).size !== n)
+            throw new Error('Zwei bis acht unabhängige Plätze erforderlich.');
+        const r = Clavis.zufall(seed), namen = personen.map(p => p.name);
+        let q;
+        if (art === 'funk') {
+            const tables = personen.map(() => r.mischen([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 6));
+            const signs = personen.map(() => [r.zahl(0, 5), r.zahl(0, 5)]);
+            q = { p: { art, verbund: true, rollen: namen.map((_, i) => 'Empfang ' + String.fromCharCode(65 + i)), anleitung: 'Ein Sender, getrennte Eingänge. Beschreibt die beiden Zeichen eures Empfangs. Der Schlüssel für euren Empfang liegt bei einer anderen Person eures Zweier- oder Dreiertrupps. Jede Person bestätigt ihren eigenen zweistelligen Code.' }, privat: [], antworten: signs.map((a, i) => a.map(v => tables[i][v]).join('')) };
+            personen.forEach((person, i) => {
+                const cell = trupps.find(t => t.includes(person.id)), next = cell[(cell.indexOf(person.id) + 1) % cell.length], j = personen.findIndex(p => p.id === next);
+                q.privat.push({ rolle: i, name: person.name, partner: namen, hinweis: 'Deine zwei Empfangszeichen gehören zu dir. Die Übersetzung darunter gehört ausschließlich zu ' + namen[j] + '. Tauscht beide Informationen im Trupp aus.', blatt: { typ: 'verbundfunk', folge: signs[i].map(v => symbole[v]), fuer: namen[j], paare: symbole.map((s, k) => [s, tables[j][k]]) } });
+            });
+        }
+        else if (art === 'schleuse') {
+            const werte = personen.map(() => r.zahl(2, 8));
+            q = { p: { art, verbund: true, rollen: namen.map((_, i) => 'Ventil ' + String.fromCharCode(65 + i)), anleitung: 'Ein Druckkreis. Ein Messgerät zeigt die Summe aller Drücke, die übrigen die Differenz benachbarter Ventile. Bestimmt daraus alle ganzzahligen Drücke. Jede Person stellt ausschließlich ihr Ventil.' }, privat: personen.map((x, i) => ({ rolle: i, name: x.name, partner: namen, hinweis: 'Dein Messwert ist Teil eines gemeinsamen Gleichungssystems. Lies ihn genau vor und erfrage die übrigen. Dein eigenes Ventil ist ' + String.fromCharCode(65 + i) + '.', blatt: i === 0 ? { typ: 'drucksumme', wert: werte.reduce((a, b) => a + b), anzahl: n } : { typ: 'druck', a: i - 1, b: i, art: 'differenz', wert: werte[i - 1] - werte[i] } })), antworten: werte };
+        }
+        else if (art === 'echo') {
+            const ziel = r.mischen([0, 1, 2, 3, 4]), regeln = [];
+            // Every adjacent relation is present, so the combined partial order is unique.
+            for (let d = 1; d < 5; d++)
+                for (let i = 0; i < 5 - d; i++)
+                    regeln.push({ art: 'vor', a: ziel[i], b: ziel[i + d] });
+            const karten = ['Notnetz gekoppelt', 'Die falsche Ansage', 'Nika trennt die Turbine', 'Quarantäne schließt', 'Der Notruf bleibt im Puffer'];
+            q = { p: { art, verbund: true, karten, rollen: namen.map((_, i) => 'Originalspur ' + (i + 1)), anleitung: 'Rekonstruiert den einen Vorfall aus fünf unveränderten Aufnahmen. Zeitstempel wurden vom Feld überschrieben. Nur die getrennten Originalbeobachtungen gelten. Alle bestätigen die gemeinsame Reihenfolge.' }, privat: personen.map((x, i) => ({ rolle: i, name: x.name, partner: namen, hinweis: 'Deine Aussagen beschreiben echte Beziehungen, aber keine vollständige Reihenfolge. Vergleicht alle Originalspuren.', blatt: { typ: 'regeln', regeln: regeln.filter((_, j) => j % n === i).map(t => ({ ...t, text: '„' + karten[t.a] + '“ geschah vor „' + karten[t.b] + '“. ' })) } })), antworten: personen.map(() => ziel) };
+        }
+        else
+            q = bauen(art, personen, seed, stufe);
+        q.p.verbund = true;
+        return q;
+    }
+    function normal(art, rolle, a, q) {
+        if (art === 'funk' && q?.p.verbund)
+            return typeof a === 'string' && /^\d{2}$/.test(a) ? a : null;
         if ((art === 'funk' && rolle === 0) || art === 'nullpunkt')
             return typeof a === 'string' && /^\d{4}$/.test(a) ? a : null;
         if (['gang', 'echo', 'strom'].includes(art)) {
@@ -145,6 +181,6 @@ const ClavisArizonaLogik = (() => {
         }
         return Number.isInteger(a) && a >= 0 && a <= (art === 'schleuse' ? 16 : art === 'zeugen' ? 7 : art === 'anker' ? 3 : 9) ? a : null;
     }
-    function pruefen(aufgabe, werte, impuls = 0) { return werte.length === aufgabe.antworten.length && werte.every((v, i) => { const a = normal(aufgabe.p.art, i, v); return a !== null && eq(a, aufgabe.p.art === 'anker' ? aufgabe.antworten[i][impuls] : aufgabe.antworten[i]); }); }
-    return { gruppen, bauen, pruefen, normal, ordnungen, fits };
+    function pruefen(aufgabe, werte, impuls = 0) { return werte.length === aufgabe.antworten.length && werte.every((v, i) => { const a = normal(aufgabe.p.art, i, v, aufgabe); return a !== null && eq(a, aufgabe.p.art === 'anker' ? aufgabe.antworten[i][impuls] : aufgabe.antworten[i]); }); }
+    return { gruppen, bauen, sequenz, pruefen, normal, ordnungen, fits };
 })();

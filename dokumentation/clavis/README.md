@@ -1,10 +1,12 @@
-# Clavis 2.0.0
+# Clavis 2.1.0
+
+**Alle Räume zentral in Clavis. NULLMEILE ist in 2.1 neu inszeniert:** zwanzig detailreiche Schauplätze, feste Kameraführung und ein gemeinsames Teamgerät pro Rätselsequenz. Anleitung: **[NULLMEILE.md](NULLMEILE.md)**.
 
 **Alle Räume zentral in Clavis.** Der Bankraub „Die Schwarze Reserve“ gehört jetzt vollständig zur gleichen Installation. Neu ist **NACHTAKTE**, ein eigener Spielbereich für nichtlineare Kriminalermittlungen.
 
 ## Spielen
 
-Clavis im normalen Lyra-Plugin-Katalog auf **2.0.0** aktualisieren. Im Hauptmenü stehen zwei Bereiche bereit:
+Clavis im normalen Lyra-Plugin-Katalog auf **2.1.0** aktualisieren. Im Hauptmenü stehen zwei Bereiche bereit:
 
 | Bereich | Enthaltene Abenteuer |
 |---|---|
@@ -52,9 +54,9 @@ Weitere Startdateien:
 ## Installation und Veröffentlichung
 
 - `plugins/clavis/`: der vollständige gemeinsame Plugin-Quellcode.
-- `veroeffentlichung/release/clavis-2.0.0.lyraplugin`: signiertes Installationspaket mit allen Räumen und NACHTAKTE.
+- `veroeffentlichung/release/clavis-2.1.0.lyraplugin`: signiertes Installationspaket mit allen Räumen und NACHTAKTE.
 - `veroeffentlichung/release/katalog.json`: normaler Katalog mit weiterhin 32 Plugins.
-- `Clavis-2.0-auf-GitHub-hochladen.command`: vorbereitete Veröffentlichung der gemeinsamen Fassung. Ihre Vorprüfung vergleicht Git-Stand, Quellcode, Paketinhalt, Größen und Prüfsummen.
+- `Clavis-2.1-auf-GitHub-hochladen.command`: vorbereitete Veröffentlichung der gemeinsamen Fassung. Ihre Vorprüfung vergleicht Git-Stand, Quellcode, Paketinhalt, Größen und Prüfsummen.
 
 Das Vorbereiten dieser Dateien veröffentlicht sie noch nicht auf GitHub. Die alte separate Noir-Fassung ist unter `archiv` aufbewahrt und wird nicht mehr als eigenes Plugin veröffentlicht.
 
