@@ -1,10 +1,10 @@
 {
   "kennung": "clavis",
   "name": "Clavis",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "untertitel": "Escape Rooms und lebendige Ermittlungen – allein oder im Team",
   "kategorie": "lernen",
-  "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE erweitert: zwanzig detailreiche, animierte Schauplätze mit festen Kameraperspektiven und acht gemeinsamen Teamgeräten.  vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
+  "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE neu inszeniert: zwanzig aus Geometrie gebaute Schauplätze, geführte Kameras, animierte Geräte und ein klarer nächster Schritt. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
   "farbe": "#C99A3B",
   "symbol": "<circle cx='7.5' cy='9' r='4.2' fill='none' stroke-width='1.9'/><path d='M10.6 11.8L20 21.2M15.8 17l2.4-2.4M18.2 19.4l2.4-2.4' stroke-width='1.9' fill='none'/>",
   "einstieg": "index.html",
@@ -21,7 +21,7 @@
     "Allein oder 2–8 Ermittler: eigene Standorte, parallele Maßnahmen, gemeinsame Belege, Teamfunk, Aufgabenabsprachen und getrennte Stimmen bei wichtigen Beschlüssen.",
     "Mehrere unabhängige Lösungswege und spätere Sackgassen. Gesprächsführung, Öffentlichkeit, Fallzeit und Kontaktstrategie verändern den Verlauf und das Ende. Automatische lokale Sicherung und Wiederaufnahme.",
     "Die Schwarze Reserve jetzt direkt in Clavis: zwölf Teamoperationen, vier Live-Kontrollen, sechzehn Filmbilder und dauerhafte persönliche Festnahmen. Keine zusätzliche Plugin-Installation.",
-    "Premium III: NULLMEILE – Protokoll JANUS für 2–8 Personen. Zwanzig detailreiche Schauplätze, lebendige 2.5D-Kulissen, echte animierte Geräte, automatische Filmschnitte und Kamerafahrten. Ein gemeinsames Rätsel pro Abschnitt, private Messplätze und wechselnde Zweier-/Dreiertrupps; keine frei steuerbare Kamera erforderlich.",
+    "Premium III: NULLMEILE – Protokoll JANUS für 1–8 Personen. Zwanzig räumliche Schauplätze mit Geometrie, Materialoberflächen, Schatten, bewegten Maschinen und geführten Kameras. Ein Gerät pro Abschnitt, eigene Messanzeigen und wechselnde Zweier-/Dreiertrupps. Allein übernimmt Nika den getrennten inneren Messplatz.",
     "Premium II: Mercy Creek – Die letzte Schicht: neun Schauplätze, zehn verbundene Geräte, selbst gespielte Entscheidungen, Minenfahrt und mehrere Enden; eigene Klangregie, Filmsequenzen und keine automatische Computerstimme",
     "Premium: „Der Wald hört mit“ – sieben gezeichnete Schauplätze, acht verbundene Rätsel, Waldgeräusche, neun Filmsequenzen und Entscheidungen mit mehreren Enden; ab 14",
     "Acht fertige Räume in vier Schwierigkeiten – vom Zauberzirkus für Kinder bis zum Horror-Sanatorium ab 18",
@@ -37,6 +37,13 @@
     "Eigene Räume im Editor bauen"
   ],
   "neuerungen": {
+    "2.2.0": [
+      "NULLMEILE erhält eine neue Echtzeitdarstellung: modellierte Schauplätze und Maschinen, Materialtexturen, Schatten, räumliches Licht, geführte Nahaufnahmen und animierte Türübergänge. Ein Szenenfoto wird während des Spiels nicht mehr als Welt verwendet.",
+      "Neuer filmischer Auftakt mit Fahrt aus dem Van, Umleitung, rotierenden Rädern, Reifenpanne und Bremsbewegung. Erst Reifen und Handy untersuchen, dann selbst N9 anrufen. Nika reagiert auf die lokale Rufleuchte und kennt die Panne erst aus eurer Antwort.",
+      "Klare Führung: ein nächster Schritt, danach eine eigene Messanzeige oder ein einzelnes Bediengerät. Empfangsregler, Druckmanometer mit Handrad, Sensorboden, Bänder, Stellglieder, Ankertasten, einzelne Quellenkanäle und eine Eingabetafel am Kern.",
+      "Einzelspiel wieder erreichbar: Allein spielen direkt auf der NULLMEILE-Karte. Nika liest ihren getrennten Messplatz über die Hausleitung ab; der eigene Anteil muss selbst hergeleitet und bedient werden. Echte Teams behalten ihre privaten Stationen.",
+      "Nach gelösten Systemen stoppt das Gameplay für gemeinsame Zwischensequenzen. Die Teamzeit pausiert bis alle fertig sind. Pause, Überspringen, Wiederholung, reduzierte Bewegung und die bestehenden entscheidungsabhängigen Enden bleiben erhalten."
+    ],
     "2.1.0": [
       "NULLMEILE überarbeitet: zwanzig Schauplätze mit detailreichen Kulissen, räumlicher Inszenierung, reagierenden Maschinen, Licht, Wetter, Partikeln und festen Blickwinkeln. Objekte und Ziele anklicken; die Kameraführung übernimmt das Spiel.",
       "Ein gemeinsames Gerät pro Rätselsequenz. Alle 2–8 Bedienplätze tragen nötige Informationen bei, Funkschlüssel werden in wechselnden Zweier-/Dreiertrupps ausgetauscht. Keine parallelen Kopien desselben Rätsels mehr.",

@@ -3,20 +3,36 @@
 (() => {
     const M = {
         id: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-        mul(a, b) { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++)
-            for (let r = 0; r < 4; r++)
-                for (let k = 0; k < 4; k++)
-                    o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; },
+        mul(a, b) {
+            const o = new Array(16).fill(0);
+            for (let c = 0; c < 4; c++)
+                for (let r = 0; r < 4; r++)
+                    for (let k = 0; k < 4; k++)
+                        o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+            return o;
+        },
         perspective(f, a, n, fz) { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (fz + n) / (n - fz), -1, 0, 0, 2 * fz * n / (n - fz), 0]; },
         look(e, t) { const norm = v => { const d = Math.hypot(...v) || 1; return v.map(x => x / d); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], z = norm(e.map((x, i) => x - t[i])), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -x.reduce((s, v, i) => s + v * e[i], 0), -y.reduce((s, v, i) => s + v * e[i], 0), -z.reduce((s, v, i) => s + v * e[i], 0), 1]; },
-        model(p, s, r = [0, 0, 0]) { const [x, y, z] = r, cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z); const X = [1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1], Y = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1], Z = [cz, sz, 0, 0, -sz, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], o = M.mul(M.mul(Y, X), Z); for (let i = 0; i < 3; i++)
-            for (let j = 0; j < 3; j++)
-                o[i * 4 + j] *= s[i]; o[12] = p[0]; o[13] = p[1]; o[14] = p[2]; return o; },
-        project(v, m) { const o = [0, 0, 0, 0]; for (let i = 0; i < 4; i++)
-            o[i] = m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2] + m[12 + i]; return o[3] > 0 ? [o[0] / o[3], o[1] / o[3], o[2] / o[3]] : null; }
+        model(p, s, r = [0, 0, 0]) {
+            const [x, y, z] = r, cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+            const X = [1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1], Y = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1], Z = [cz, sz, 0, 0, -sz, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], o = M.mul(M.mul(Y, X), Z);
+            for (let i = 0; i < 3; i++)
+                for (let j = 0; j < 3; j++)
+                    o[i * 4 + j] *= s[i];
+            o[12] = p[0];
+            o[13] = p[1];
+            o[14] = p[2];
+            return o;
+        },
+        project(v, m) {
+            const o = [0, 0, 0, 0];
+            for (let i = 0; i < 4; i++)
+                o[i] = m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2] + m[12 + i];
+            return o[3] > 0 ? [o[0] / o[3], o[1] / o[3], o[2] / o[3]] : null;
+        }
     };
     function meshes() {
-        const cube = [], cyl = [], sphere = [];
+        const cube = [], cyl = [], sphere = [], bevel = [], torus = [], mesa = [];
         const tri = (a, b, c, n, into) => [a, b, c].forEach((v, i) => into.push(...v, ...n, ...([[0, 0], [1, 0], [1, 1]][i])));
         const quad = (a, b, c, d, n, into) => { [a, b, c, a, c, d].forEach((v, i) => into.push(...v, ...n, ...([[0, 1], [1, 1], [1, 0], [0, 1], [1, 0], [0, 0]][i]))); };
         quad([-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5], [0, 0, 1], cube);
@@ -37,7 +53,45 @@
                 const vs = [point(a, c), point(a, d), point(b, d), point(a, c), point(b, d), point(b, c)];
                 vs.forEach((v, k) => sphere.push(...v, ...v.map(x => x * 2), ...([[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]][k])));
             }
-        return { cube, cyl, sphere };
+        // Rounded metal edges catch light; tools and vehicles are not plain boxes.
+        for (let face = 0; face < 6; face++)
+            for (let j = 0; j < 6; j++)
+                for (let i = 0; i < 6; i++) {
+                    const verts = [];
+                    for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) {
+                        let a = [u / 6 - 0.5, v / 6 - 0.5, 0.5];
+                        if (face === 1)
+                            a = [a[0], a[1], -.5];
+                        if (face === 2)
+                            a = [.5, a[0], a[1]];
+                        if (face === 3)
+                            a = [-.5, a[0], a[1]];
+                        if (face === 4)
+                            a = [a[0], .5, a[1]];
+                        if (face === 5)
+                            a = [a[0], -.5, a[1]];
+                        const c = a.map(x => Math.max(-.44, Math.min(.44, x))), d = a.map((x, k) => x - c[k]), l = Math.hypot(...d) || 1, n = d.map(x => x / l);
+                        verts.push(...c.map((x, k) => x + n[k] * .06), ...n, u / 6, v / 6);
+                    }
+                    bevel.push(...verts);
+                }
+        for (let j = 0; j < 32; j++)
+            for (let k = 0; k < 8; k++) {
+                const point = (u, v) => { const a = u / 32 * Math.PI * 2, b = v / 8 * Math.PI * 2; return { p: [(.4 + .1 * Math.cos(b)) * Math.cos(a), .1 * Math.sin(b), (.4 + .1 * Math.cos(b)) * Math.sin(a)], n: [Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a)] }; };
+                for (const [a, b] of [[j, k], [j + 1, k], [j + 1, k + 1], [j, k], [j + 1, k + 1], [j, k + 1]]) {
+                    const q = point(a, b);
+                    torus.push(...q.p, ...q.n, a / 32, b / 8);
+                }
+            }
+        const rings = 7, segments = 32, point = (i, j) => { const a = i / segments * Math.PI * 2, y = j / (rings - 1), h = .5 - y; const r = .32 + .16 * (1 - y) + .025 * Math.cos(a * 3 + j * .2) + .012 * Math.cos(a * 9); return [Math.cos(a) * r, h, Math.sin(a) * r]; };
+        for (let j = 0; j < rings - 1; j++)
+            for (let i = 0; i < segments; i++) {
+                const a = point(i, j), b = point(i + 1, j), c = point(i + 1, j + 1), d = point(i, j + 1), u = b.map((x, k) => x - a[k]), v = d.map((x, k) => x - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
+                quad(a, b, c, d, n.map(x => x / l), mesa);
+            }
+        for (let i = 0; i < segments; i++)
+            tri([0, .5, 0], point(i, 0), point(i + 1, 0), [0, 1, 0], mesa);
+        return { cube, cyl, sphere, bevel, torus, mesa };
     }
     const COL = { metal: [.17, .23, .25], dark: [.035, .055, .064], wall: [.25, .29, .28], floor: [.17, .19, .18], amber: [1, .5, .15], teal: [.24, .88, .84], red: [1, .12, .08], blue: [.13, .37, 1], sand: [.55, .37, .22], white: [.85, .88, .8] };
     const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -53,6 +107,7 @@
         let offset = 0;
         ids.forEach((id, i) => { const a = raeume[id]; zones.push({ id, i, w: a.breite, d: a.tiefe, z: offset, y: i < 5 ? 0 : i === 5 ? 0 : -14, typ: a.typ }); offset -= a.tiefe / 2 + 4 + (raeume[ids[i + 1]]?.tiefe || 0) / 2; });
         const zmap = Object.fromEntries(zones.map(z => [z.id, z]));
+        let doorUntil = 0, doorEnd = null;
         let flight = null, deviceFocus = false, scare = true;
         let current = 'mast', unlocked = 4, dead = false, lost = false, paused = false, hidden = false, reduced = false, raf = null, prev = 0, t = 0, lastStep = 0, active = true;
         let liftTravel = 0, liftTarget = 0;
@@ -64,16 +119,38 @@
         // Tests and unsupported GPUs get an explicit diagnostic, never a fake image-world.
         if (!gl) {
             beiStatus('3D nicht verfügbar. Aktiviere WebGL beziehungsweise die Hardwarebeschleunigung im Browser.');
-            return { canvas, verfuegbar: false, stand() { }, ort: id => { if (zmap[id])
-                    current = id; }, kamera() { return { ...camera }; }, regie() { }, regieEnde() { }, pause() { }, ruhig() { }, reaktion() { }, fuehren: () => false, interagieren() { }, taste() { }, dispose() { dead = true; canvas.remove(); }, diagnose: () => ({ orte: zones.length, webgl: false }) };
+            return { canvas, verfuegbar: false, stand() { }, ort: id => {
+                    if (zmap[id])
+                        current = id;
+                }, kamera() { return { ...camera }; }, regie() { }, regieEnde() { }, pause() { }, ruhig() { }, reaktion() { }, ueberblick() { }, anzeige() { }, fokusGeraet(end) { end?.(); }, fuehren: () => false, interagieren() { }, taste() { }, dispose() { dead = true; canvas.remove(); }, diagnose: () => ({ orte: zones.length, webgl: false }) };
         }
-        function shader(type, source) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-            const e = gl.getShaderInfoLog(s);
-            gl.deleteShader(s);
-            throw new Error(e);
-        } return s; }
-        const vs = shader(gl.VERTEX_SHADER, `attribute vec3 aPos;attribute vec3 aNormal;attribute vec2 aUV;uniform mat4 uModel,uView,uProjection;uniform mat3 uNormal;varying vec3 vWorld,vNormal;varying vec2 vUV;void main(){vec4 w=uModel*vec4(aPos,1.);vWorld=w.xyz;vNormal=normalize(uNormal*aNormal);vUV=aUV;gl_Position=uProjection*uView*w;}`);
-        const fs = shader(gl.FRAGMENT_SHADER, `precision mediump float;varying vec3 vWorld,vNormal;varying vec2 vUV;uniform vec3 uColor,uEye,uFog,uLight,uLamp;uniform float uGlow,uOutside,uTime,uTex,uSky,uMaterial;uniform sampler2D uMap,uAlbedo;void main(){if(uSky>.5){vec3 d=normalize(vWorld-uEye);float up=clamp(d.y*1.7,0.,1.);vec3 c=mix(vec3(.65,.39,.27),vec3(.08,.15,.23),pow(up,.55));float sun=dot(d,normalize(vec3(-.6,.12,-.7)));c+=vec3(1.,.6,.25)*pow(max(sun,0.),640.);float haze=pow(max(sun,0.),12.);c+=vec3(.2,.07,.015)*haze;gl_FragColor=vec4(c,1.);return;}vec3 n=normalize(vNormal);vec3 L=uLight-vWorld;float dist=length(L);float diff=max(dot(n,normalize(L)),0.);float lamp=max(dot(n,normalize(uLamp-vWorld)),0.)/(1.+.035*dot(uLamp-vWorld,uLamp-vWorld));float sun=max(dot(n,normalize(vec3(-.6,.7,.25))),0.);float grain=fract(sin(dot(floor(vWorld*32.),vec3(12.98,7.23,39.42)))*43758.54);vec3 base=mix(uColor,texture2D(uMap,vUV).rgb,uTex);if(uMaterial>.5){vec2 coord=abs(n.y)>.6?vWorld.xz:abs(n.x)>.6?vWorld.zy:vWorld.xy;vec2 uv=fract(coord*(uMaterial>3.5?.22:.38))*.48+.01;vec2 tile=uMaterial<1.5?vec2(0.,0.):uMaterial<2.5?vec2(.5,0.):uMaterial<3.5?vec2(0.,.5):vec2(.5,.5);base=texture2D(uAlbedo,uv+tile).rgb*.8+uColor*.2;}float seam=step(.987,fract(vWorld.x*.5))+step(.987,fract(vWorld.z*.5));base*=1.-seam*.17*(1.-uTex)*max(n.y,0.);base*=.94+grain*.08;vec3 lit=base*(.23+uOutside*.22+diff*2.7/(1.+dist*.1+dist*dist*.025)+lamp*.75+sun*.4*uOutside);vec3 H=normalize(normalize(L)+normalize(uEye-vWorld));float spec=pow(max(dot(n,H),0.),24.)*.2;lit+=spec+base*uGlow;float flicker=1.-.025*sin(uTime*9.);lit*=flicker;lit*=.94+grain*.08;lit=pow(vec3(1.)-exp(-lit*1.25),vec3(.8));float f=1.-exp(-length(vWorld-uEye)*mix(.023,.007,uOutside));gl_FragColor=vec4(mix(lit,uFog,clamp(f,0.,.97)),1.);}`);
+        function shader(type, source) {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, source);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                const e = gl.getShaderInfoLog(s);
+                gl.deleteShader(s);
+                throw new Error(e);
+            }
+            return s;
+        }
+        const vs = shader(gl.VERTEX_SHADER, `attribute vec3 aPos,aNormal;attribute vec2 aUV;uniform mat4 uModel,uView,uProjection,uShadowMatrix;uniform mat3 uNormal;varying vec3 vWorld,vNormal;varying vec2 vUV;varying vec4 vShadow;void main(){vec4 w=uModel*vec4(aPos,1.);vWorld=w.xyz;vNormal=normalize(uNormal*aNormal);vUV=aUV;vShadow=uShadowMatrix*w;gl_Position=uProjection*uView*w;}`);
+        const fs = shader(gl.FRAGMENT_SHADER, `precision highp float;varying vec3 vWorld,vNormal;varying vec2 vUV;varying vec4 vShadow;uniform vec3 uColor,uEye,uFog,uLight,uLamp;uniform float uGlow,uOutside,uTime,uTex,uSky,uMaterial,uHasShadow;uniform sampler2D uMap,uAlbedo,uShadowMap;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+        float depth(vec4 v){return dot(v,vec4(1.,1./255.,1./65025.,1./16581375.));}
+        float shadow(vec3 n,vec3 l){if(uHasShadow<.5)return 1.;vec3 q=vShadow.xyz/vShadow.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.)return 1.;float bias=max(.0014,.003*(1.-dot(n,l))),v=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=depth(texture2D(uShadowMap,q.xy+vec2(float(x),float(y))/1024.));v+=q.z-bias<=d?1.:.18;}return v/9.;}
+        void main(){
+          vec3 n=normalize(vNormal),eye=normalize(uEye-vWorld);
+          if(uSky>.5){vec3 d=normalize(vWorld-uEye);float up=clamp(d.y*1.7,0.,1.);vec3 c=mix(vec3(.64,.31,.16),vec3(.025,.075,.13),pow(up,.5));float sun=dot(d,normalize(vec3(-.6,.15,-.7)));c+=vec3(1.,.52,.17)*pow(max(sun,0.),520.);float clouds=noise(d.xz/(abs(d.y)+.2)*3.+vec2(uTime*.008,0.));c=mix(c,vec3(.10,.12,.15),smoothstep(.42,.72,clouds)*smoothstep(.02,.24,d.y)*.65);gl_FragColor=vec4(c,1.);return;}
+          vec3 base=mix(uColor,texture2D(uMap,vUV).rgb,uTex);float rough=.55;
+          if(uMaterial>.5){vec2 coord=abs(n.y)>.6?vWorld.xz:abs(n.x)>.6?vWorld.zy:vWorld.xy;vec2 uv=fract(coord*(uMaterial>3.5?.22:.38))*.48+.01;vec2 tile=uMaterial<1.5?vec2(0.,0.):uMaterial<2.5?vec2(.5,0.):uMaterial<3.5?vec2(0.,.5):vec2(.5,.5);vec3 a=texture2D(uAlbedo,uv+tile).rgb;base=uColor*mix(vec3(.72),a*1.65,.70);rough=uMaterial<1.5?.88:uMaterial<2.5?.35:.7;
+          float h=dot(a,vec3(.333)),hx=dot(texture2D(uAlbedo,uv+tile+vec2(.0008,0.)).rgb,vec3(.333)),hy=dot(texture2D(uAlbedo,uv+tile+vec2(0.,.0008)).rgb,vec3(.333));vec3 tangent=abs(n.y)>.6?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n));vec3 bitangent=cross(n,tangent);n=normalize(n+tangent*(h-hx)*1.5+bitangent*(h-hy)*1.5);}
+          vec3 L=uLight-vWorld;float dist=length(L);vec3 l=normalize(L),H=normalize(l+eye);float sh=shadow(n,l),diff=max(dot(n,l),0.);float flashlight=max(dot(n,normalize(uLamp-vWorld)),0.)/(1.+.18*dot(uLamp-vWorld,uLamp-vWorld));
+          float spec=pow(max(dot(n,H),0.),mix(110.,9.,rough))*(1.-rough)*sh;float hemi=.085+.12*max(n.y,0.);vec3 ambient=mix(vec3(.18,.28,.32),vec3(.38,.31,.23),n.y*.5+.5)*hemi;
+          vec3 lit=base*(ambient+mix(vec3(1.,.74,.47),vec3(.69,.85,.86),1.-uOutside)*diff*sh*(uOutside>.5?1.8:5.5/(1.+dist*.1+dist*dist*.025))+vec3(.22,.48,.56)*flashlight*.55);lit+=vec3(1.,.8,.57)*spec*.75+base*uGlow;
+          float rim=pow(1.-max(dot(n,eye),0.),4.);lit+=vec3(.13,.25,.29)*rim*.07;float f=1.-exp(-length(vWorld-uEye)*mix(.018,.009,uOutside));lit=mix(lit,uFog,clamp(f,0.,.98));gl_FragColor=vec4(lit,1.);
+        }`);
         const program = gl.createProgram();
         gl.attachShader(program, vs);
         gl.attachShader(program, fs);
@@ -85,7 +162,7 @@
         gl.disable(gl.CULL_FACE);
         const attrs = ['aPos', 'aNormal', 'aUV'].map(n => gl.getAttribLocation(program, n));
         attrs.forEach(a => gl.enableVertexAttribArray(a));
-        const U = Object.fromEntries(['Model', 'View', 'Projection', 'Normal', 'Color', 'Eye', 'Fog', 'Light', 'Lamp', 'Glow', 'Outside', 'Time', 'Tex', 'Map', 'Sky', 'Material', 'Albedo'].map(n => [n, gl.getUniformLocation(program, 'u' + n)]));
+        const U = Object.fromEntries(['Model', 'View', 'Projection', 'Normal', 'Color', 'Eye', 'Fog', 'Light', 'Lamp', 'Glow', 'Outside', 'Time', 'Tex', 'Map', 'Sky', 'Material', 'Albedo', 'ShadowMatrix', 'ShadowMap', 'HasShadow'].map(n => [n, gl.getUniformLocation(program, 'u' + n)]));
         const mesh = Object.fromEntries(Object.entries(meshes()).map(([k, a]) => { const b = gl.createBuffer(); buffers.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return [k, { b, n: a.length / 8 }]; }));
         // A complete, initialized texture avoids incomplete-sampler black output on WebGL 1.
         const white = gl.createTexture();
@@ -103,30 +180,107 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         if (typeof Image !== 'undefined' && Clavis.ArizonaMaterial) {
             const image = new Image();
-            image.onload = () => { if (dead || lost)
-                return; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, albedo); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.activeTexture(gl.TEXTURE0); materialReady = true; };
+            image.onload = () => {
+                if (dead || lost)
+                    return;
+                gl.activeTexture(gl.TEXTURE1);
+                gl.bindTexture(gl.TEXTURE_2D, albedo);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+                gl.activeTexture(gl.TEXTURE0);
+                materialReady = true;
+            };
             image.src = Clavis.ArizonaMaterial;
         }
+        const monitorCanvas = document.createElement('canvas');
+        monitorCanvas.width = 1024;
+        monitorCanvas.height = 384;
+        const monitorCtx = monitorCanvas.getContext('2d');
+        const monitorTex = gl.createTexture();
+        textures.push(monitorTex);
+        let monitorData = { titel: 'ASTER N9', status: 'VERBINDUNG GETRENNT', zeile: 'AUSSENRUF / HAUSLEITUNG', werte: [] }, monitorAt = -9;
+        function updateMonitor() {
+            if (t - monitorAt < .2)
+                return;
+            monitorAt = t;
+            const c = monitorCtx;
+            c.fillStyle = '#061617';
+            c.fillRect(0, 0, 1024, 384);
+            c.fillStyle = '#92cdb5';
+            c.font = 'bold 34px monospace';
+            c.textAlign = 'left';
+            c.fillText(monitorData.titel || 'ASTER N9', 40, 60);
+            c.font = '22px monospace';
+            c.fillStyle = '#bd9d66';
+            c.fillText(monitorData.status || 'BEREIT', 40, 105);
+            c.fillStyle = '#638d7f';
+            c.font = '18px monospace';
+            c.fillText(monitorData.zeile || 'UNABHÄNGIGER MESSPLATZ', 40, 145);
+            for (let i = 0; i < 100; i++) {
+                const y = 245 + Math.sin(i * .18 + t * 1.7) * 22 + Math.sin(i * .6 + t * 3) * 6;
+                c.fillStyle = i % 4 ? '#377d68' : '#70bd9c';
+                c.fillRect(40 + i * 9, y, 5, 3);
+            }
+            c.font = 'bold 45px monospace';
+            c.fillStyle = '#c9ddbb';
+            c.fillText((monitorData.werte || []).join('   '), 40, 350);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, monitorTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, monitorCanvas);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        }
+        updateMonitor();
         function signTexture(text) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const ctx = c.getContext('2d'); ctx.fillStyle = '#132629'; ctx.fillRect(0, 0, 512, 128); ctx.fillStyle = '#91c6bd'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 64, 490); const tex = gl.createTexture(); textures.push(tex); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return tex; }
-        function add(z, shape, p, size, col, extra = {}) { const o = { zone: z.i, shape, p: [p[0], p[1] + z.y, p[2] + z.z], s: size, c: COL[col] || col, material: col === 'wall' ? 1 : col === 'metal' || col === 'dark' ? 2 : col === 'floor' ? 3 : col === 'sand' ? 4 : 0, r: [0, 0, 0], glow: 0, ...extra }; objs.push(o); return o; }
+        function add(z, shape, p, size, col, extra = {}) { const o = { zone: z.i, shape: shape === 'cube' && extra?.rounded ? 'bevel' : shape, p: [p[0], p[1] + z.y, p[2] + z.z], s: size, c: COL[col] || col, material: col === 'wall' ? 1 : col === 'metal' || col === 'dark' ? 2 : col === 'floor' ? 3 : col === 'sand' ? 4 : 0, r: [0, 0, 0], glow: 0, ...extra }; objs.push(o); return o; }
         const box = (z, p, s, c, e) => add(z, 'cube', p, s, c, e), cyl = (z, p, s, c, e) => add(z, 'cyl', p, s, c, e), ball = (z, p, s, c, e) => add(z, 'sphere', p, s, c, e);
-        function pipe(z, x, y, depth, col = 'metal') { cyl(z, [x, y, 0], [.22, depth, .22], col, { r: [Math.PI / 2, 0, 0] }); for (let zz = -depth / 2; zz < depth / 2; zz += 3)
-            cyl(z, [x, y, zz], [.35, .12, .35], 'dark', { r: [Math.PI / 2, 0, 0] }); }
-        function console(z, x, zz, type = 'panel') { box(z, [x, .65, zz], [2.5, 1.3, 1.25], 'dark'); box(z, [x, 1.35, zz - .1], [2.5, .15, 1.3], 'metal', { r: [-.2, 0, 0] }); box(z, [x, 1.65, zz - .5], [2.1, 1, .15], 'dark'); box(z, [x, 1.65, zz - .4], [1.8, .72, .07], 'teal', { glow: .5, dynamic: 'screen' }); for (let j = 0; j < 3; j++)
-            cyl(z, [x - .7 + j * .7, 1.45, zz + .25], [.18, .15, .18], j === 2 ? 'amber' : 'metal', { dynamic: type, slot: j }); hitboxes.push({ zone: z.i, x: x, z: zz + z.z, r: 1.55 }); }
+        function pipe(z, x, y, depth, col = 'metal') {
+            cyl(z, [x, y, 0], [.22, depth, .22], col, { r: [Math.PI / 2, 0, 0] });
+            for (let zz = -depth / 2; zz < depth / 2; zz += 3)
+                cyl(z, [x, y, zz], [.35, .12, .35], 'dark', { r: [Math.PI / 2, 0, 0] });
+        }
+        function console(z, x, zz, type = 'panel') {
+            add(z, 'bevel', [x, .62, zz], [2.65, 1.24, 1.35], 'dark');
+            add(z, 'bevel', [x, 1.39, zz - .12], [2.8, .22, 1.48], 'metal', { r: [-.18, 0, 0] });
+            add(z, 'bevel', [x, 1.82, zz - .53], [2.75, 1.12, .35], 'dark');
+            box(z, [x, 1.89, zz - .31], [2.22, .72, .035], [.015, .035, .038]);
+            box(z, [x, 1.89, zz - .28], [2.12, .62, .018], [.09, .24, .21], { glow: .5, dynamic: 'screen', tex: monitorTex });
+            for (let k = 0; k < 14; k++)
+                box(z, [x - 1.1 + k * .17, 1.18, zz + .63], [.08, .015, .1], 'dark');
+            for (let j = 0; j < 3; j++) {
+                cyl(z, [x - .8 + j * .8, 1.5, zz + .25], [.38, .12, .38], 'dark');
+                add(z, 'torus', [x - .8 + j * .8, 1.57, zz + .25], [.35, .35, .35], 'metal', { dynamic: type, slot: j });
+                box(z, [x - .8 + j * .8, 1.6, zz + .25], [.055, .035, .31], 'white', { dynamic: type, slot: j });
+            }
+            for (const xx of [-1.23, 1.23])
+                for (const yy of [1.4, 2.2]) {
+                    cyl(z, [x + xx, yy, zz - .30], [.075, .035, .075], 'metal', { r: [Math.PI / 2, 0, 0] });
+                    box(z, [x + xx, yy, zz - .275], [.04, .008, .01], 'dark');
+                }
+            for (let j = 0; j < 6; j++)
+                ball(z, [x - .83 + j * .33, 2.28, zz - .30], [.065, .065, .035], j < 2 ? 'amber' : 'teal', { glow: .8, dynamic: 'power', slot: j });
+            hitboxes.push({ zone: z.i, x, z: zz + z.z, r: 1.55 });
+        }
         function sign(z, text, at = [0, 3.8, -z.d / 2 + .5]) { box(z, at, [4.9, 1.2, .06], 'white', { tex: signTexture(text), glow: .2 }); }
         function door(z, side) { const zz = side * z.d / 2; box(z, [-z.w / 4 - 1.1, 2.4, zz], [z.w / 2 - 2.2, 4.8, .35], 'wall'); box(z, [z.w / 4 + 1.1, 2.4, zz], [z.w / 2 - 2.2, 4.8, .35], 'wall'); box(z, [0, 4.4, zz], [4.4, 1, .5], 'dark'); [-1, 1].forEach(k => box(z, [k * 1, 1.75, zz], [2, 3.5, .2], 'metal', { dynamic: 'door', side, half: k })); box(z, [0, 3.85, zz + .25], [3.6, .09, .08], 'teal', { glow: 1, dynamic: 'doorlight', side }); }
         zones.forEach(z => {
             const out = z.i < 5, w = z.w, d = z.d;
             if (out) {
-                box(z, [0, -.22, 0], [220, .4, d + 6], 'sand');
-                box(z, [0, .005, 0], [7, .05, d + 5], [.15, .13, .115]);
-                for (let zz = -d / 2; zz < d / 2; zz += 6)
+                box(z, [0, -.22, 0], [220, .4, 240], 'sand');
+                box(z, [0, .005, 0], [7, .05, 200], [.095, .09, .085]);
+                for (let zz = -100; zz < 100; zz += 6)
                     box(z, [0, .05, zz], [.12, .025, 2.5], 'amber');
+                for (let j = 0; j < 46; j++) {
+                    const side = j % 2 ? 1 : -1, x = side * (7 + (j * 19 % 62)), zz = -85 + (j * 31 % 174), scale = .22 + (j % 5) * .11;
+                    add(z, 'mesa', [x, scale * .32, zz], [scale * 2, scale * .7, scale * 1.6], 'sand', { r: [0, j * .9, .12] });
+                    if (j % 3 === 0)
+                        for (let k = 0; k < 4; k++)
+                            box(z, [x + Math.sin(k * 1.7) * .14, .18, zz + Math.cos(k * 1.7) * .14], [.025, .4, .025], [.09, .12, .07], { r: [0, k * .7, .6 * Math.cos(k)] });
+                }
                 for (let j = 0; j < 12; j++) {
                     const side = j % 2 ? 1 : -1, x = side * (11 + (j * 17 % 38)), zz = -d / 2 + (j * 13 % d);
-                    ball(z, [x, 1.3 + j % 3, zz], [8 + j % 7, 5 + j % 5, 9], [.37 + j % 3 * .035, .23 + j % 2 * .03, .15], { r: [.15, j * .9, .2] });
-                    box(z, [x, 3.8 + j % 3, zz], [5 + j % 5, .45, 6], [.51, .3, .19], { r: [0, j * .9, .03] });
+                    add(z, 'mesa', [x, 3 + j % 3, zz], [12 + j % 7, 8 + j % 5, 12], 'sand', { r: [0, j * .9, 0] });
                     cyl(z, [side * (5 + j % 3), .6, zz], [.13, 1.2, .13], 'dark');
                 }
                 for (let side of [-1, 1])
@@ -140,16 +294,42 @@
                 }
                 if (z.i === 1 || z.i === 2) {
                     const zz = z.i === 1 ? -6 : 2, vehicleStart = objs.length;
-                    box(z, [3, 1.3, zz], [2.7, 1.8, 5.7], 'white', { dynamic: z.i === 1 ? 'van' : 'static' });
-                    box(z, [3, 2.3, zz + .25], [2.5, .55, 2.9], 'white');
-                    box(z, [3, 2.05, zz - 1.9], [2.3, .7, .08], [.045, .12, .14]);
+                    add(z, 'bevel', [3, 1.0, zz], [2.7, 1.2, 5.7], [.25, .12, .055], { dynamic: z.i === 1 ? 'van' : 'static' });
+                    add(z, 'bevel', [3, 2.55, zz + .2], [2.7, .18, 5.5], [.25, .12, .055]);
+                    for (const k of [-1, 1]) {
+                        add(z, 'bevel', [3 + k * 1.28, 2.05, zz + .9], [.16, .85, 3.8], [.25, .12, .055]);
+                        box(z, [3 + k * 1.28, 2.08, zz - 1.2], [.07, .75, 1.25], [.015, .035, .045]);
+                    }
+                    box(z, [3, 1.75, zz - 1.55], [2.5, .25, .6], 'dark');
+                    add(z, 'torus', [2.4, 2.08, zz - 1.1], [.48, .48, .48], 'dark', { r: [Math.PI / 2, 0, 0] });
+                    box(z, [3, 2.05, zz - 1.9], [2.3, .7, .04], [.02, .04, .05], { dynamic: 'windshield', vehicle: true });
                     for (let k of [-1, 1])
                         for (let n of [-1, 1]) {
-                            cyl(z, [3 + k * 1.35, .65, zz + n * 1.65], [1.1, .38, 1.1], 'dark', { r: [0, 0, Math.PI / 2], dynamic: z.i === 1 ? 'wheel' : 'static' });
+                            add(z, 'torus', [3 + k * 1.35, .65, zz + n * 1.65], [1.1, 1.5, 1.1], [.022, .026, .025], { material: 0, r: [0, 0, Math.PI / 2], dynamic: 'wheel', flat: z.i === 2 && k === -1 && n === -1, front: k === -1 && n === -1 });
                             cyl(z, [3 + k * 1.55, .65, zz + n * 1.65], [.5, .08, .5], 'metal', { r: [0, 0, Math.PI / 2] });
+                            for (let lug = 0; lug < 5; lug++) {
+                                const a = lug / 5 * Math.PI * 2;
+                                cyl(z, [3 + k * 1.60, .65 + Math.sin(a) * .14, zz + n * 1.65 + Math.cos(a) * .14], [.05, .05, .05], 'metal', { r: [0, 0, Math.PI / 2] });
+                            }
                         }
+                    box(z, [3, .83, zz - 2.9], [2.65, .18, .18], 'metal');
+                    box(z, [3, 1.30, zz - 2.87], [1.3, .4, .05], 'dark');
+                    for (let j = 0; j < 7; j++)
+                        box(z, [2.46 + j * .18, 1.30, zz - 2.91], [.07, .3, .04], 'metal');
+                    for (const k of [-1, 1]) {
+                        box(z, [3 + k * .98, 1.42, zz - 2.88], [.46, .36, .065], 'white', { glow: .28 });
+                        box(z, [3 + k * 1.4, 1.9, zz - 1.6], [.26, .08, .08], 'metal');
+                        add(z, 'bevel', [3 + k * 1.6, 2.0, zz - 1.6], [.12, .33, .28], 'dark');
+                        box(z, [3 + k * 1.37, 1.55, zz - .65], [.04, .06, .24], 'metal');
+                        box(z, [3 + k * 1.36, 1.35, zz + .6], [.03, .018, 3.8], 'dark');
+                    }
                     for (let k of [-1, 1])
                         box(z, [3 + k, 1, zz + 2.9], [.5, .35, .08], 'amber', { dynamic: 'hazard', glow: 1 });
+                    if (z.i === 2) {
+                        box(z, [0, .6, 0], [.8, 1.2, .7], 'wall');
+                        add(z, 'bevel', [0, 1.25, 0], [.5, .035, .95], 'dark', { r: [-.4, 0, 0] });
+                        box(z, [0, 1.28, 0], [.43, .01, .8], [.015, .055, .06], { r: [-.4, 0, 0], tex: signTexture('KEIN NETZ') });
+                    }
                     if (z.i === 2)
                         box(z, [3, 2.4, zz - 2], [2.5, .12, 1.2], 'white', { r: [-.65, 0, 0] });
                     for (let k = vehicleStart; k < objs.length; k++)
@@ -171,6 +351,23 @@
                     ball(z, [4, 14, -7], [.4, .4, .4], 'red', { glow: 1, dynamic: 'beacon' });
                     cyl(z, [4, 12.7, -7], [3, .25, 3], 'white', { r: [.5, 0, 0], dynamic: 'dish' });
                     console(z, 0, -4);
+                    add(z, 'bevel', [2.7, 1.2, -2.5], [.85, 2.4, .65], [.28, .075, .025]);
+                    box(z, [2.7, 1.45, -2.14], [.68, 1.7, .06], 'dark');
+                    for (let i = 0; i < 9; i++)
+                        box(z, [2.7, .94 + i * .055, -2.08], [.5, .018, .02], 'metal');
+                    cyl(z, [2.7, 1.87, -2.08], [.28, .08, .28], 'red', { r: [Math.PI / 2, 0, 0], dynamic: 'callbutton', glow: .3 });
+                    add(z, 'bevel', [3.08, 1.38, -2.05], [.16, .85, .18], 'dark', { r: [0, 0, -.08], dynamic: 'handset' });
+                    for (let i = 0; i < 18; i++)
+                        add(z, 'torus', [2.97, .65 - i * .022, -2.08], [.10, .10, .10], 'dark', { r: [Math.PI / 2, 0, 0] });
+                    box(z, [2.7, 2.45, -2.5], [1.05, .33, .06], 'white', { tex: signTexture('RUF / NOTRUF') });
+                    for (let k = 0; k < 8; k++) {
+                        box(z, [-4, 1.3, -7 + k * .8], [5.3, .04, .05], 'metal');
+                    }
+                    box(z, [-4, 3.8, -4], [5.8, .24, 7.8], 'dark');
+                    box(z, [-2.2, 1.65, -.45], [1, 1.35, .04], [.02, .04, .045]);
+                    box(z, [-2.2, 1.65, -.40], [.88, 1.2, .015], 'teal', { glow: .08 });
+                    for (let k = 0; k < 5; k++)
+                        box(z, [-6.3, 1, -.4 - k], [.12, 2, .12], 'metal');
                     sign(z, 'N9 · HOUSE LINE / SOS', [0, 3, -7]);
                 }
                 return;
@@ -228,7 +425,10 @@
                 for (let j = 0; j < 8; j++) {
                     const x = -5 + (j % 4) * 3.3, zz = -4 - Math.floor(j / 4) * 4;
                     cyl(z, [x, 1.4, zz], [.7, 1.8, .7], 'metal');
-                    cyl(z, [x, 2.4, zz], [1, .15, 1], 'amber', { dynamic: 'valve', slot: j });
+                    add(z, 'torus', [x, 2.4, zz], [1, .8, 1], [.40, .065, .025], { dynamic: 'valve', slot: j });
+                    for (let spoke = 0; spoke < 3; spoke++)
+                        box(z, [x, 2.4, zz], [.75, .07, .07], 'metal', { r: [0, spoke * Math.PI / 3, 0], dynamic: 'valve', slot: j });
+                    cyl(z, [x, 2.4, zz], [.22, .16, .22], 'metal');
                     pipe(z, x, 3, 5);
                 }
                 console(z, 0, 4, 'valve');
@@ -403,7 +603,84 @@
             gl.disableVertexAttribArray(PA);
             attrs.forEach(k => gl.enableVertexAttribArray(k));
         }
-        const scenic = Clavis.ArizonaSzene?.erstellen(gl, {});
+        const depthVS = shader(gl.VERTEX_SHADER, `attribute vec3 aPos;uniform mat4 uModel,uLightView;void main(){gl_Position=uLightView*uModel*vec4(aPos,1.);}`), depthFS = shader(gl.FRAGMENT_SHADER, `precision highp float;void main(){vec4 v=fract(gl_FragCoord.z*vec4(1.,255.,65025.,16581375.));v-=v.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=v;}`);
+        const depthProgram = gl.createProgram();
+        gl.attachShader(depthProgram, depthVS);
+        gl.attachShader(depthProgram, depthFS);
+        gl.linkProgram(depthProgram);
+        const DA = gl.getAttribLocation(depthProgram, 'aPos'), DU = { model: gl.getUniformLocation(depthProgram, 'uModel'), light: gl.getUniformLocation(depthProgram, 'uLightView') };
+        const shadowFbo = gl.createFramebuffer(), shadowTex = gl.createTexture(), shadowDepth = gl.createRenderbuffer();
+        textures.push(shadowTex);
+        gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shadowTex, 0);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, shadowDepth);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, 1024, 1024);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepth);
+        const shadows = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const postVS = shader(gl.VERTEX_SHADER, `attribute vec2 aPos;varying vec2 vUV;void main(){vUV=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}`), postFS = shader(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 vUV;uniform sampler2D uScene;uniform vec2 uSize;uniform float uTime;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(uScene,vUV).rgb,b=vec3(0.);for(int i=-2;i<=2;i++){vec2 o=vec2(float(i))*3./uSize;b+=max(vec3(0.),texture2D(uScene,vUV+vec2(o.x,0.)).rgb-.72)+max(vec3(0.),texture2D(uScene,vUV+vec2(0.,o.y)).rgb-.72);}c=aces(c*.86+b*.055);c=pow(c,vec3(.4545));float v=1.-.26*pow(length((vUV-.5)*vec2(1.,.75)),1.6);gl_FragColor=vec4(c*v,1.);}`);
+        const postProgram = gl.createProgram();
+        gl.attachShader(postProgram, postVS);
+        gl.attachShader(postProgram, postFS);
+        gl.linkProgram(postProgram);
+        const postA = gl.getAttribLocation(postProgram, 'aPos'), postU = { scene: gl.getUniformLocation(postProgram, 'uScene'), size: gl.getUniformLocation(postProgram, 'uSize') }, postBuffer = gl.createBuffer();
+        buffers.push(postBuffer);
+        gl.bindBuffer(gl.ARRAY_BUFFER, postBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const colorFbo = gl.createFramebuffer(), colorTex = gl.createTexture(), colorDepth = gl.createRenderbuffer();
+        textures.push(colorTex);
+        let colorSize = [0, 0], postReady = false;
+        function colorTarget() { if (canvas.width !== colorSize[0] || canvas.height !== colorSize[1]) {
+            colorSize = [canvas.width, canvas.height];
+            gl.bindTexture(gl.TEXTURE_2D, colorTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...colorSize, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.bindRenderbuffer(gl.RENDERBUFFER, colorDepth);
+            gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, ...colorSize);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, colorFbo);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorTex, 0);
+            gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, colorDepth);
+            postReady = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        } gl.bindFramebuffer(gl.FRAMEBUFFER, postReady ? colorFbo : null); }
+        function finishFrame() { if (!postReady)
+            return; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(postProgram); gl.disable(gl.DEPTH_TEST); for (let i = 0; i < 8; i++)
+            gl.disableVertexAttribArray(i); gl.enableVertexAttribArray(postA); gl.bindBuffer(gl.ARRAY_BUFFER, postBuffer); gl.vertexAttribPointer(postA, 2, gl.FLOAT, false, 8, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorTex); gl.uniform1i(postU.scene, 0); gl.uniform2f(postU.size, canvas.width, canvas.height); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.enable(gl.DEPTH_TEST); attrs.forEach(k => gl.enableVertexAttribArray(k)); }
+        let lightMatrix = M.id();
+        function shadowPass(list) {
+            if (!shadows)
+                return;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+            gl.viewport(0, 0, 1024, 1024);
+            gl.clearColor(1, 1, 1, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.useProgram(depthProgram);
+            for (let i = 0; i < 8; i++)
+                gl.disableVertexAttribArray(i);
+            gl.enableVertexAttribArray(DA);
+            gl.uniformMatrix4fv(DU.light, false, new Float32Array(lightMatrix));
+            for (const o of list) {
+                if (o.glow > .8 || o.dynamic === 'water' || o.dynamic === 'screen' || o.dynamic === 'core' || o.dynamic === 'ring')
+                    continue;
+                const b = mesh[o.shape];
+                gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
+                gl.vertexAttribPointer(DA, 3, gl.FLOAT, false, 32, 0);
+                gl.uniformMatrix4fv(DU.model, false, new Float32Array((o.frameModel || M.model(o.p, o.s, o.r))));
+                gl.drawArrays(gl.TRIANGLES, 0, b.n);
+            }
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            attrs.forEach(k => gl.enableVertexAttribArray(k));
+        }
+        const scenic = null;
         let lastMesh = null;
         function drawObj(o, dt) {
             let p = o.p.slice(), r = o.r.slice(), s = o.s.slice(), color = o.c, glow = o.glow || 0;
@@ -416,13 +693,20 @@
                     p[1] += 10 * (1 - liftTravel);
                     break;
                 case 'door': {
-                    const open = (o.side < 0 ? o.zone < unlocked : o.zone <= unlocked) && Math.abs(camera.p[2] - p[2]) < 10;
+                    const open = (o.side < 0 ? o.zone < unlocked : o.zone <= unlocked) && (Math.abs(camera.p[2] - p[2]) < 10 || t < doorUntil);
                     o.open = lerp(o.open || 0, open ? 1 : 0, Math.min(1, dt * 2.7));
                     p[0] += o.half * o.open * 2;
                     break;
                 }
                 case 'doorlight':
                     color = (o.side < 0 ? o.zone < unlocked : o.zone <= unlocked) ? COL.teal : COL.red;
+                    break;
+                case 'callbutton':
+                    p[2] -= physical.local * .04;
+                    glow = .2 + (monitorData.status === 'RUF LÄUFT' ? .9 : .1);
+                    break;
+                case 'handset':
+                    r[2] += (monitorData.status === 'RUF LÄUFT' ? Math.sin(t * 23) * .015 : 0);
                     break;
                 case 'hazard':
                     glow = Math.sin(t * 5) > 0 ? 1 : .05;
@@ -434,15 +718,29 @@
                     r[1] = (done.funk || cin === 'funk' || cin === 'strom') ? Math.sin(t * .3) * .5 : 0;
                     break;
                 case 'van': break;
+                case 'windshield':
+                    if (film?.bild === 'cockpit' || film?.bild === 'bremsen')
+                        return;
+                    break;
                 case 'wheel':
-                    r[0] += film?.room === 'strasse' ? t * 8 : 0;
+                    if (o.flat || o.front && film?.bild === 'bremsen') {
+                        const f = o.flat ? 1 : clamp((film.progress - .25) * 3, 0, 1);
+                        s[0] *= 1 - f * .28;
+                        p[1] -= f * .16;
+                    }
+                    r[1] += film?.room === 'strasse' ? t * 8 : 0;
                     break;
                 case 'screen':
-                    glow = .3 + Math.sin(t * 3) * .06 + value * .4;
-                    color = t - errorAt < 1 ? COL.red : COL.teal;
+                    glow = .7 + Math.sin(t * 3) * .03;
+                    color = t - errorAt < 1 ? COL.red : COL.white;
                     break;
                 case 'valve':
-                    r[1] += (valuesByRole[o.slot] || 0) * Math.PI * 2 + o.slot * .2;
+                    o.angle = lerp(o.angle || 0, (valuesByRole[o.slot] || 0) * Math.PI * 2, Math.min(1, dt * 9));
+                    r[1] += o.angle + o.slot * .2;
+                    break;
+                case 'panel':
+                    o.angle = lerp(o.angle || 0, value * Math.PI * 2, Math.min(1, dt * 9));
+                    r[1] += o.angle;
                     break;
                 case 'dial':
                     r[1] += value * Math.PI * 2;
@@ -540,6 +838,7 @@
                     o.cachedNormal = normal;
                 }
             }
+            o.frameModel = model;
             gl.uniformMatrix4fv(U.Model, false, new Float32Array(model));
             gl.uniformMatrix3fv(U.Normal, false, new Float32Array(normal));
             gl.uniform3fv(U.Color, color);
@@ -549,16 +848,24 @@
             gl.bindTexture(gl.TEXTURE_2D, o.tex || white);
             gl.drawArrays(gl.TRIANGLES, 0, b.n);
         }
-        function floorAt(z, zz) { if (z.i === 5)
-            return -4 * clamp((z.z + z.d / 2 - zz) / z.d, 0, 1); if (z.i === 6)
-            return -4 - 10 * liftTravel; return z.y; }
-        function zoneAt(zz) { let best = zones[0], dist = Infinity; for (const z of zones) {
-            const d = Math.abs(zz - z.z);
-            if (d < dist) {
-                dist = d;
-                best = z;
+        function floorAt(z, zz) {
+            if (z.i === 5)
+                return -4 * clamp((z.z + z.d / 2 - zz) / z.d, 0, 1);
+            if (z.i === 6)
+                return -4 - 10 * liftTravel;
+            return z.y;
+        }
+        function zoneAt(zz) {
+            let best = zones[0], dist = Infinity;
+            for (const z of zones) {
+                const d = Math.abs(zz - z.z);
+                if (d < dist) {
+                    dist = d;
+                    best = z;
+                }
             }
-        } return best; }
+            return best;
+        }
         function walk(dx, dz, dt) {
             const old = camera.p.slice(), proposed = [old[0] + dx, old[1], old[2] + dz], zone = zoneAt(proposed[2]);
             if (zone.i > unlocked || zone.i < 0)
@@ -603,7 +910,10 @@
                 a.push({ id: 'lift', label: 'Lift absenken', p: [2, floorAt(z, z.z) + 1.6, z.z + 2.24], art: 'lift' });
             return a;
         }
-        function updatePips() { const combined = M.mul(projection, view); ui.pips = points().map(a => { const dist = Math.hypot(a.p[0] - camera.p[0], a.p[2] - camera.p[2]); const q = M.project(a.p, combined); return { ...a, dist, screen: q && Math.abs(q[0]) < .95 && Math.abs(q[1]) < .9 && q[2] < 1 ? [q[0] * 50 + 50, 50 - q[1] * 50] : null }; }); ui.nearest = ui.pips.filter(p => p.dist < 4.2 && !p.locked).sort((a, b) => a.dist - b.dist)[0] || null; ui.location = current; beiAktion(ui); }
+        function updatePips() { const combined = M.mul(projection, view); ui.pips = points().map(a => { const dist = Math.hypot(a.p[0] - camera.p[0], a.p[2] - camera.p[2]); const q = M.project(a.p, combined); return { ...a, dist, screen: q && Math.abs(q[0]) < .95 && Math.abs(q[1]) < .9 && q[2] < 1 ? [q[0] * 50 + 50, 50 - q[1] * 50] : null }; }); ui.nearest = ui.pips.filter(p => p.dist < 4.2 && !p.locked).sort((a, b) => a.dist - b.dist)[0] || null; ui.location = current; const control = points().find(p => p.art === 'geraet'); if (control) {
+            const q = M.project([control.p[0], control.p[1] + .15, control.p[2] - .3], combined);
+            ui.instrument = q ? { x: q[0] * 50 + 50, y: 50 - q[1] * 50 } : null;
+        } beiAktion(ui); }
         let lastPips = 0;
         function tick(now) {
             if (dead || lost)
@@ -615,6 +925,11 @@
             prev = now;
             if (!paused) {
                 t += dt;
+                if (doorEnd && t >= doorEnd.at) {
+                    const f = doorEnd.f;
+                    doorEnd = null;
+                    f?.();
+                }
                 liftTravel = lerp(liftTravel, liftTarget, Math.min(1, dt * .7));
                 if (!film && zoneAt(camera.p[2]).i === 6)
                     camera.p[1] = floorAt(zmap.lift, camera.p[2]) + 1.7;
@@ -644,7 +959,17 @@
                 f.progress = clamp(((paused ? (f.pauseAt || now) : now) - f.start - f.delay) / f.ms, 0, 1);
                 const k = reduced ? 0 : ease(f.progress);
                 camera.p = f.from.map((v, i) => lerp(v, f.to[i], k));
-                const target = f.target;
+                let target = f.target.slice();
+                if (['cockpit', 'bremsen', 'rad'].includes(f.bild)) {
+                    const travel = (1 - ease(f.progress)) * 12;
+                    camera.p[2] += travel;
+                    target[2] += travel;
+                }
+                if (f.bild === 'bremsen' && !reduced) {
+                    const j = Math.sin(f.progress * 90) * Math.exp(-Math.abs(f.progress - .25) * 22);
+                    camera.p[0] += j * .055;
+                    camera.p[1] += j * .035;
+                }
                 view = M.look(camera.p, target);
             }
             else {
@@ -678,7 +1003,13 @@
                 const target = [camera.p[0] - Math.sin(camera.yaw) * Math.cos(camera.pitch), camera.p[1] + Math.sin(camera.pitch), camera.p[2] - Math.cos(camera.yaw) * Math.cos(camera.pitch)];
                 view = M.look(camera.p, target);
             }
-            const outside = zoneAt(camera.p[2]).i < 5, fog = outside ? [.38, .26, .23] : [.015, .035, .043];
+            const activeRoom = zmap[film?.room || current] || zoneAt(camera.p[2]), outside = activeRoom.i < 5, fog = outside ? [.16, .105, .075] : [.009, .019, .025];
+            const visible = objs.filter(o => (outside ? o.zone === activeRoom.i : Math.abs(o.zone - activeRoom.i) <= 1 && o.zone >= 5) && Math.abs(o.p[2] - camera.p[2]) < 130);
+            const lightPos = [outside ? -15 : -3, activeRoom.y + (outside ? 24 : 4.2), activeRoom.z + (outside ? 6 : 5)];
+            lightMatrix = M.mul(M.perspective(outside ? 1.6 : 1.8, 1, .5, 90), M.look(lightPos, [0, activeRoom.y, activeRoom.z - 4]));
+            shadowPass(visible);
+            colorTarget();
+            updateMonitor();
             projection = M.perspective(Math.PI / 3, canvas.width / canvas.height, .08, 180);
             gl.clearColor(...fog, 1);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -687,8 +1018,14 @@
             gl.uniformMatrix4fv(U.Projection, false, new Float32Array(projection));
             gl.uniform3fv(U.Eye, camera.p);
             gl.uniform3fv(U.Fog, fog);
-            const room = zoneAt(camera.p[2]);
-            gl.uniform3fv(U.Light, [0, room.y + (outside ? 14 : 4), room.z - 3]);
+            const room = activeRoom;
+            gl.uniform3fv(U.Light, lightPos);
+            gl.uniformMatrix4fv(U.ShadowMatrix, false, new Float32Array(lightMatrix));
+            gl.uniform1i(U.ShadowMap, 2);
+            gl.uniform1f(U.HasShadow, shadows ? 1 : 0);
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+            gl.activeTexture(gl.TEXTURE0);
             gl.uniform3fv(U.Lamp, [camera.p[0], camera.p[1] + .3, camera.p[2] - 3]);
             gl.uniform1f(U.Outside, outside ? 1 : 0);
             gl.uniform1f(U.Time, t);
@@ -697,58 +1034,51 @@
             gl.activeTexture(gl.TEXTURE1);
             gl.bindTexture(gl.TEXTURE_2D, albedo);
             gl.activeTexture(gl.TEXTURE0);
-            const detailed = scenic?.zeichnen({ current, film, time: t, width: canvas.width, height: canvas.height, reduced, done, physical, impulse, errorAge: t - errorAt, focus: deviceFocus, scare });
             lastMesh = null;
-            if (!scenic) {
-                gl.uniform1f(U.Sky, outside ? 1 : 0);
-                if (outside) {
-                    gl.depthMask(false);
-                    drawObj({ zone: room.i, shape: 'sphere', p: camera.p, s: [220, 220, 220], c: COL.white, r: [0, 0, 0] }, dt);
-                    gl.depthMask(true);
-                }
-                gl.uniform1f(U.Sky, 0);
-                for (const o of objs) {
-                    if (Math.abs(o.zone - room.i) <= 1)
-                        drawObj(o, dt);
-                }
+            gl.uniform1f(U.Sky, outside ? 1 : 0);
+            if (outside) {
+                gl.depthMask(false);
+                drawObj({ zone: room.i, shape: 'sphere', p: camera.p, s: [220, 220, 220], c: COL.white, r: [0, 0, 0] }, dt);
+                gl.depthMask(true);
             }
-            else if (detailed && deviceFocus && !film) {
-                // A real, animated metal control desk stands in front of the detailed set.
-                gl.clear(gl.DEPTH_BUFFER_BIT);
-                gl.useProgram(program);
-                attrs.forEach(k => gl.enableVertexAttribArray(k));
-                const target = points().find(p => p.art === 'geraet');
-                if (target)
-                    for (const o of objs)
-                        if (o.zone === room.i && Math.abs(o.p[0] - target.p[0]) < 1.6 && Math.abs(o.p[2] - target.p[2]) < 1.6 && o.p[1] < room.y + 2.7 && o.p[1] > room.y + .2)
-                            drawObj(o, dt);
-            }
+            gl.uniform1f(U.Sky, 0);
+            for (const o of visible)
+                drawObj(o, dt);
             particles(room, outside);
+            finishFrame();
             if (t - lastPips > .1 && !film) {
                 lastPips = t;
                 updatePips();
             }
         }
         // A guided scene, not a first-person control scheme. No drag camera or WASD required.
-        function keydown(e) { if (!active || paused || film || flight || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey)
-            return; if (e.key.toLowerCase() === 'e') {
-            e.preventDefault();
-            activate(ui.nearest);
-        } }
+        function keydown(e) {
+            if (!active || paused || film || flight || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey)
+                return;
+            if (e.key.toLowerCase() === 'e') {
+                e.preventDefault();
+                activate(ui.nearest);
+            }
+        }
         function keyup(e) { keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); }
         function down() { }
         function move() { }
         function up() { drag = null; }
         function visibility() { hidden = document.hidden; keys.clear(); prev = performance.now(); }
-        function activate(a) { if (!a || a.locked)
-            return; if (a.art === 'weg') {
+        function activate(a) {
+            if (!a || a.locked)
+                return;
+            if (a.art === 'weg') {
+                beiAktion({ ...ui, ausloesen: a });
+                return;
+            }
+            if (a.art === 'lift') {
+                liftTarget = liftTravel > .5 ? 0 : 1;
+                reaction(1);
+                return beiSchritt('lift');
+            }
             beiAktion({ ...ui, ausloesen: a });
-            return;
-        } if (a.art === 'lift') {
-            liftTarget = liftTravel > .5 ? 0 : 1;
-            reaction(1);
-            return beiSchritt('lift');
-        } beiAktion({ ...ui, ausloesen: a }); }
+        }
         function guideTo(id, end) {
             const z = zmap[id];
             if (!z || z.i > unlocked)
@@ -765,20 +1095,30 @@
             const devices = { mast: [0, -4], schleuse: [0, 4], gang: [-4, 8], archiv: [0, 2], turbine: [0, 5], quarantaene: [-5, 7], beobachtung: [0, 3], kern: [-5, 5] };
             const dest = end ? devices[id] : null;
             way.push(dest ? [dest[0], z.y + 1.7, z.z + dest[1] + 3] : [0, z.y + 1.7, z.z + z.d / 2 - 4]);
-            const next = () => { const dest = way.shift(); if (dest)
-                guide = { dest, end: next };
-            else
-                end?.(); };
+            const next = () => {
+                const dest = way.shift();
+                if (dest)
+                    guide = { dest, end: next };
+                else
+                    end?.();
+            };
             next();
             return true;
         }
-        function reaction(value, bad = false, detail = {}) { physical.local = clamp(value, 0, 1); callback = { ...callback, ...detail }; if (Number.isInteger(detail.role))
-            valuesByRole[detail.role] = clamp(value, 0, 1); if (bad)
-            errorAt = t;
-        else
-            flashAt = t; }
+        function reaction(value, bad = false, detail = {}) {
+            physical.local = clamp(value, 0, 1);
+            callback = { ...callback, ...detail };
+            if (Number.isInteger(detail.role))
+                valuesByRole[detail.role] = clamp(value, 0, 1);
+            if (bad)
+                errorAt = t;
+            else
+                flashAt = t;
+        }
         function regie(shot, progress = 0) {
-            deviceFocus = false;flight=null;guide=null;
+            deviceFocus = false;
+            flight = null;
+            guide = null;
             const z = zmap[shot.ort] || zmap.mast, yy = z.y;
             let from = [-z.w * .25, yy + 2.5, z.z + z.d * .25], to = [z.w * .15, yy + 1.9, z.z + z.d * .12], target = [0, yy + 1.5, z.z - z.d * .15];
             if (shot.bild === 'fahrt') {
@@ -831,14 +1171,59 @@
                 to = [3, yy + 3, z.z + 1];
                 target = [0, yy + 2.7, z.z - 5];
             }
+            if (shot.bild === 'cockpit' || shot.bild === 'bremsen') {
+                from = [3, 2.10, z.z - 6.8];
+                to = [3, 2.08, z.z - 6.8];
+                target = [3, 1.9, z.z - 30];
+            }
+            if (shot.bild === 'rad') {
+                from = [-.2, .65, z.z - 3.5];
+                to = [.4, .48, z.z - 5.3];
+                target = [1.6, .6, z.z - 7.65];
+            }
+            if (shot.bild === 'umleitung') {
+                from = [-3, 1.4, z.z - 8];
+                to = [-.5, 1.7, z.z - 13];
+                target = [0, 1, z.z - z.d / 2 + 1];
+            }
+            if (shot.bild === 'aussteigen') {
+                from = [-1.5, 1.6, z.z + 6.5];
+                to = [.4, 1.2, z.z + 4.8];
+                target = [3, 1, z.z + 2];
+            }
+            if (shot.bild === 'titel') {
+                from = [-3, 1.9, z.z + 7];
+                to = [-2.4, 1.9, z.z + 6];
+                target = [3, 1.2, z.z + 1];
+            }
+            if (shot.bild === 'ruf') {
+                from = [3.9, 1.9, z.z + .3];
+                to = [3.6, 1.83, z.z - .2];
+                target = [2.7, 1.7, z.z - 2.2];
+            }
             film = { room: shot.ort, bild: shot.bild, effect: shot.effekt, from, to, target, start: performance.now() - (progress * (shot.dauer || 9) * 1000), ms: (shot.dauer || 9) * 1000, delay: 0, progress };
         }
-        function overview(id) { const z = zmap[id]; return { p: [z.i < 5 ? -1.5 : 0, z.y + 2.25, z.z + z.d / 2 - 1.6], target: [0, z.y + 1.6, z.z - z.d * .18] }; }
+        function overview(id) { const z = zmap[id], y = z.y; const poses = { mast: { p: [6, 2.3, z.z + 5.8], target: [.8, 1.7, z.z - 3.5] }, pannenplatz: { p: [-2, 1.9, z.z + 6.5], target: [3, 1.1, z.z + 1] }, umleitung: { p: [-3, 1.6, z.z + 8], target: [0, 1.1, z.z - 10] }, strasse: { p: [-2, 1.3, z.z + 4], target: [3, .7, z.z - 6] }, zugang: { p: [-2, 1.7, z.z + 5], target: [0, 2, z.z - 4] } }; return poses[id] || { p: [-2, y + 2, z.z + z.d / 2 - 2], target: [0, y + 1.7, z.z - 3] }; }
         function fly(to, target, end, ms = 1200) { keys.clear(); guide = null; flight = { from: camera.p.slice(), to, target, start: performance.now(), ms, end }; }
-        function switchRoom(id, end) { if (!zmap[id] || zmap[id].i > unlocked)
-            return false; const z = zmap[id], pose = overview(id); current = id; deviceFocus = false; film = null; camera.p = [pose.p[0] - .5, pose.p[1] + .3, pose.p[2] + .8]; beiOrt(id); fly(pose.p, pose.target, end, 1500); return true; }
-        function contextLost(e) { e.preventDefault(); lost = true; if (raf !== null)
-            cancelAnimationFrame(raf); beiStatus('3D-Kontext unterbrochen. Bitte verbinde diesen Spielerplatz erneut; der Host behält die Rolle.'); }
+        function switchRoom(id, end) {
+            if (!zmap[id] || zmap[id].i > unlocked)
+                return false;
+            const z = zmap[id], pose = overview(id);
+            current = id;
+            deviceFocus = false;
+            film = null;
+            camera.p = [pose.p[0] - .5, pose.p[1] + .3, pose.p[2] + .8];
+            beiOrt(id);
+            fly(pose.p, pose.target, end, 1500);
+            return true;
+        }
+        function contextLost(e) {
+            e.preventDefault();
+            lost = true;
+            if (raf !== null)
+                cancelAnimationFrame(raf);
+            beiStatus('3D-Kontext unterbrochen. Bitte verbinde diesen Spielerplatz erneut; der Host behält die Rolle.');
+        }
         canvas.addEventListener('webglcontextlost', contextLost);
         canvas.addEventListener('pointerdown', down);
         canvas.addEventListener('pointermove', move);
@@ -851,34 +1236,122 @@
         raf = requestAnimationFrame(tick);
         beiStatus('');
         return {
-            canvas, verfuegbar: true,
-            stand(a, geloest) { stage = a.stage; done = geloest || {}; unlocked = Math.max(4, ...(a.freigegeben || []).map(id => zmap[id]?.i || 0)); peers = Object.fromEntries((a.roster || []).map(p => [p.id, p])); physical = { ...physical, ...a.geraet }; (a.roster || []).forEach((p, i) => { if (Number.isFinite(a.geraet?.[p.id]))
-                valuesByRole[i] = a.geraet[p.id]; }); impulse = a.gruppen?.[0]?.impuls || 0; },
-            ort(id) { if (!zmap[id])
-                return; const z = zmap[id]; current = id; deviceFocus = false; const pose = overview(id); camera.p = pose.p; camera.yaw = 0; camera.pitch = 0; guide = null; flight = null; },
+            canvas, verfuegbar: true, anzeige(d) { monitorData = { ...monitorData, ...d }; monitorAt = -9; },
+            stand(a, geloest) {
+                stage = a.stage;
+                done = geloest || {};
+                unlocked = Math.max(4, ...(a.freigegeben || []).map(id => zmap[id]?.i || 0));
+                peers = Object.fromEntries((a.roster || []).map(p => [p.id, p]));
+                physical = { ...physical, ...a.geraet };
+                (a.roster || []).forEach((p, i) => {
+                    if (Number.isFinite(a.geraet?.[p.id]))
+                        valuesByRole[i] = a.geraet[p.id];
+                });
+                impulse = a.gruppen?.[0]?.impuls || 0;
+            },
+            ort(id) {
+                if (!zmap[id])
+                    return;
+                const z = zmap[id];
+                current = id;
+                deviceFocus = false;
+                const pose = overview(id);
+                camera.p = pose.p;
+                camera.yaw = 0;
+                camera.pitch = 0;
+                guide = null;
+                flight = null;
+            },
             kamera: () => ({ p: camera.p.slice(), yaw: camera.yaw, pitch: camera.pitch }),
             regie, regieEnde() { film = null; prev = performance.now(); },
-            pause(v) { if (film) {
-                if (v && !paused)
-                    film.pauseAt = performance.now();
-                if (!v && paused && film.pauseAt)
-                    film.start += performance.now() - film.pauseAt;
-            } paused = v; keys.clear(); },
-            aktiv(v) { active = v; if (!v)
-                keys.clear(); }, ruhig(v) { reduced = v; }, schreck(v) { scare = !!v; }, reaktion: reaction,
-            wechseln: switchRoom, fokusGeraet(end) { deviceFocus = true; const p = points().find(p => p.art === 'geraet'); if (p)
-                fly([p.p[0], p.p[1] + .4, p.p[2] + 3.2], p.p, end, 1300);
-            else
-                end?.(); }, ueberblick() { deviceFocus = false; const p = overview(current); fly(p.p, p.target); }, fokus(a, end) { if (!a?.p)
-                return false; fly([a.p[0], a.p[1] + .4, a.p[2] + 3.2], a.p, end, 1300); return true; }, fuehren: guideTo, naehern(a, end) { if (!a?.p)
-                return false; const dx = camera.p[0] - a.p[0], dz = camera.p[2] - a.p[2], d = Math.hypot(dx, dz) || 1; guide = { dest: [a.p[0] + dx / d * 2.7, a.p[1], a.p[2] + dz / d * 2.7], end }; return true; }, interagieren: () => activate(ui.nearest), taste(k, v) { if (v)
-                keys.add(k);
-            else
-                keys.delete(k); },
-            diagnose: () => ({ orte: zones.length, objekte: objs.length, puffer: buffers.length, texturen: textures.length, material: materialReady, gpuFehler: gl.getError?.(), kulissen: scenic?.diagnose(), webgl: true, standort: current, film: !!film }),
-            dispose() { if (dead)
-                return; dead = true; if (raf !== null)
-                cancelAnimationFrame(raf); keys.clear(); document.removeEventListener('keydown', keydown); document.removeEventListener('keyup', keyup); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('blur', up); canvas.removeEventListener('webglcontextlost', contextLost); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); scenic?.dispose(); buffers.forEach(b => gl.deleteBuffer(b)); textures.forEach(x => gl.deleteTexture(x)); gl.deleteProgram(particleProgram); gl.deleteShader(particleVS); gl.deleteShader(particleFS); gl.deleteProgram(program); gl.deleteShader(vs); gl.deleteShader(fs); canvas.remove(); }
+            pause(v) {
+                if (film) {
+                    if (v && !paused)
+                        film.pauseAt = performance.now();
+                    if (!v && paused && film.pauseAt)
+                        film.start += performance.now() - film.pauseAt;
+                }
+                paused = v;
+                keys.clear();
+            },
+            aktiv(v) {
+                active = v;
+                if (!v)
+                    keys.clear();
+            }, ruhig(v) { reduced = v; }, schreck(v) { scare = !!v; }, reaktion: reaction,
+            tuer(end) { const z = zmap[current]; fly([0, z.y + 1.8, z.z - z.d / 2 + 5], [0, z.y + 1.8, z.z - z.d / 2], () => { doorUntil = t + 2; doorEnd = { at: t + 1.1, f: end }; }, 800); }, wechseln: switchRoom, objekt(art, end) { let z = zmap[current], p, target; if (art === 'reifen') {
+                p = [.15, .85, z.z + 4.4];
+                target = [1.6, .6, z.z + 3.65];
+            }
+            else if (art === 'ruf') {
+                p = [4, 1.8, z.z + .2];
+                target = [2.7, 1.65, z.z - 2.2];
+            }
+            else {
+                p = [-1.2, 1.6, z.z + 2.7];
+                target = [0, 1.3, z.z];
+            } fly(p, target, end, 1000); }, fokusGeraet(end) {
+                deviceFocus = true;
+                const p = points().find(p => p.art === 'geraet');
+                if (p)
+                    fly([p.p[0], p.p[1] + .28, p.p[2] + 3.0], [p.p[0], p.p[1], p.p[2] - .3], end, 1100);
+                else
+                    end?.();
+            }, ueberblick() { deviceFocus = false; const p = overview(current); fly(p.p, p.target); }, fokus(a, end) {
+                if (!a?.p)
+                    return false;
+                fly([a.p[0], a.p[1] + .4, a.p[2] + 3.2], a.p, end, 1300);
+                return true;
+            }, fuehren: guideTo, naehern(a, end) {
+                if (!a?.p)
+                    return false;
+                const dx = camera.p[0] - a.p[0], dz = camera.p[2] - a.p[2], d = Math.hypot(dx, dz) || 1;
+                guide = { dest: [a.p[0] + dx / d * 2.7, a.p[1], a.p[2] + dz / d * 2.7], end };
+                return true;
+            }, interagieren: () => activate(ui.nearest), taste(k, v) {
+                if (v)
+                    keys.add(k);
+                else
+                    keys.delete(k);
+            },
+            diagnose: () => ({ orte: zones.length, objekte: objs.length, puffer: buffers.length, texturen: textures.length, material: materialReady, gpuFehler: gl.getError?.(), darstellung: 'Geometrie', schatten: shadows, webgl: true, standort: current, film: !!film }),
+            dispose() {
+                if (dead)
+                    return;
+                dead = true;
+                if (raf !== null)
+                    cancelAnimationFrame(raf);
+                keys.clear();
+                document.removeEventListener('keydown', keydown);
+                document.removeEventListener('keyup', keyup);
+                document.removeEventListener('visibilitychange', visibility);
+                window.removeEventListener('blur', up);
+                canvas.removeEventListener('webglcontextlost', contextLost);
+                canvas.removeEventListener('pointerdown', down);
+                canvas.removeEventListener('pointermove', move);
+                canvas.removeEventListener('pointerup', up);
+                canvas.removeEventListener('pointercancel', up);
+                scenic?.dispose();
+                buffers.forEach(b => gl.deleteBuffer(b));
+                textures.forEach(x => gl.deleteTexture(x));
+                gl.deleteFramebuffer(colorFbo);
+                gl.deleteRenderbuffer(colorDepth);
+                gl.deleteProgram(postProgram);
+                gl.deleteShader(postVS);
+                gl.deleteShader(postFS);
+                gl.deleteFramebuffer(shadowFbo);
+                gl.deleteRenderbuffer(shadowDepth);
+                gl.deleteProgram(depthProgram);
+                gl.deleteShader(depthVS);
+                gl.deleteShader(depthFS);
+                gl.deleteProgram(particleProgram);
+                gl.deleteShader(particleVS);
+                gl.deleteShader(particleFS);
+                gl.deleteProgram(program);
+                gl.deleteShader(vs);
+                gl.deleteShader(fs);
+                canvas.remove();
+            }
         };
     }
     Clavis.Arizona3D = { erstellen, mathe: M, geometrie: meshes };

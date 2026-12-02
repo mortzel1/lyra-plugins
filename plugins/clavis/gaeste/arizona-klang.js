@@ -47,6 +47,8 @@ Clavis.ArizonaKlang = function () {
             noise(6, .1, 470, -.5, 'lowpass');
             noise(5, .035, 1600, .6);
         }
+        else if(art==='gong'){[392,784.4,1178].forEach((f,i)=>tone(f,2.4,.045/(i+1),-.25,f*.998));noise(.045,.03,2200,-.25,'highpass');}
+        else if(art==='kies'){noise(.4,.045,1800,.3,'highpass');noise(.25,.025,650,-.2);}
         else if (art === 'radio') {
             noise(5, .025, 1400, -.4);
             noise(4.5, .045, 190, 0, 'lowpass');

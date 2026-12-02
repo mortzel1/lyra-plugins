@@ -1,58 +1,65 @@
-# NULLMEILE · Protokoll JANUS — Clavis 2.1
+# NULLMEILE · Protokoll JANUS — Clavis 2.2
 
-Ein Roadtrip-Team von zwei bis acht Personen strandet auf einer ausgeschilderten Umleitung in Arizona. Draht im Geröll schneidet die Reifenflanke auf; das Dichtmittel des Mietvans reicht nicht. Die markierte Notrufstelle N9 ist die einzige erreichbare Hilfe. Ihre Hausleitung führt zu Nika Voss, einer eingeschlossenen Technikerin. Der gemeinsame Auftrag: die echte Nika identifizieren und den Außensender vom gestörten Versuchsnetz trennen.
+Ein Roadtrip durch Arizona endet auf einer ausgeschilderten Umleitung. Metallreste auf der Servicepiste schneiden die Reifenflanke auf. Das Handy findet kein Netz; am Zaun weist ein Schild zur Notrufstelle N9. Erst nachdem du den Rufknopf gedrückt hast, reagiert die örtliche Hausleitung. Nika Voss sieht die Rufleuchte N9, weiß aber noch nichts von eurer Panne. Ihr erzählt selbst, warum ihr Hilfe braucht.
 
-## Darstellung und Bedienung
+Die Hausleitung erreicht keine Rettungsstelle. Nika sitzt im Quarantänetrakt einer Forschungsstation fest. Der Außensender ist mit einem gestörten Versuchsnetz gekoppelt. Euer Weg führt durch die Anlage, um unabhängige Messungen abzugleichen, die echte Nika von reproduzierten Signalen zu unterscheiden und die Außenleitung wieder freizugeben.
 
-Zwanzig detailreiche Schauplätze mit festen Blickwinkeln. Die Darstellung kombiniert fotografische Kulissen, räumliche Bildbewegung, lokal animierte Maschinen und Lichtquellen, Partikel, Refraktion, Wetter und modellierte Geräte in der Nahansicht. Die Sequenzen laufen als lokale Echtzeitinszenierung mit Untertiteln und eigener Klangregie. Alle Bilddaten und Geräusche funktionieren offline.
+## Allein oder gemeinsam beginnen
 
-Objekte, Türen oder das nächste Ziel anklicken. Die Kamera übernimmt Annäherung und Übergänge. Freies Umsehen und Laufen sind für das Spielen nicht erforderlich. Über den Stationsplan sind offene Bereiche erneut erreichbar. Der Weg zum Gerät zeigt dazwischenliegende Bereiche; jedes der acht Rätsel belegt eine eigene Sequenz. Zehn Seitenaufgaben im gleichen Raum gibt es nicht.
+Auf der NULLMEILE-Karte in Clavis gibt es **Allein spielen** und **Team einladen**. In der Lobby erst **Ich bin bereit**, danach **Den Roadtrip beginnen** wählen. Im Team müssen alle verbundenen Personen ihre Bereitschaft bestätigen.
 
-Die Filmsequenzen laufen automatisch. Anhalten, zur vorherigen Einstellung zurückkehren oder überspringen bleiben möglich. Wer zuerst fertig ist, wartet auf die übrigen Personen; die gemeinsame Spielzeit pausiert bis zur Freigabe aller. Beim Verlassen eines Browser-Tabs pausieren dessen Film und Klang. Die Filmtexte bleiben im gemeinsamen Feldbuch erhalten.
+Allein bedient Nika den getrennten inneren Messplatz über die Hausleitung. Lies zunächst deine eigene Anzeige ab. Mit **Messwerte an Nika durchgeben** erhältst du ihre Beobachtung; anschließend leitest du deine Einstellung her und bedienst deinen eigenen Platz. Nikas Hinweis enthält keine fertige Lösung. Das Spiel verlangt kein Hin- und Herschalten zwischen erfundenen menschlichen Rollen.
 
-## Der Weg
+Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Informationen bleiben getrennt; wechselnde Zweier- und Dreiertrupps erhalten eigene Funkkanäle. Ein einzelner Beitrag kann die übrigen notwendigen Beiträge nicht ersetzen. Der Einzelspielmodus verändert diesen Teamablauf nicht.
 
-| Abschnitt | Schauplätze | Gemeinsames System |
+## Eine gebaute Welt
+
+Die Spielwelt wird aus Geometrie gezeichnet: Gebäude, Reifen, Hörer, Konsolen, Ventile, Rohre, Bodenplatten, Turbinen, Türen, Brückensegmente und Kernringe. Materialtexturen, Schatten, räumliches Licht, Nebel, Partikel und eine abschließende Farbverarbeitung ergänzen die Modelle. Während des Spiels liegt kein Szenenfoto als Welt hinter den Aufgaben. Die Menükarte behält ihr Titelbild.
+
+Die Kamera führt dich zu Orten und Geräten. Freies Umsehen oder eine 360°-Steuerung sind nicht erforderlich. Der Auftakt zeigt die Fahrt aus dem Van, die Umleitung, laufende Räder, Bremsbewegung und Panne. Dies sind lokal berechnete Echtzeitsequenzen, kein vorgerendertes oder extern gestreamtes Video. Die Darstellung ist stilisierte 3D-Grafik; sie beansprucht keinen Fotorealismus.
+
+Zunächst erscheint genau ein nächster Schritt. Am Gerät siehst du entweder deine Messanzeige oder deine Bedienelemente. Hilfe, Funk, Feldbuch, freigegebene Wege und Umgebungsbeobachtungen werden nur auf Wunsch geöffnet. Ein Bündel paralleler Rätseltafeln verdeckt die Welt nicht mehr.
+
+## Geräte, die zur Anlage gehören
+
+| Abschnitt | Schauplätze | Bedienung |
 | --- | --- | --- |
-| Die Panne | Umleitung, Servicepiste, Van, Notruftor, Station N9 | Notsender |
-| Unter Arizona | Treppenhaus, Lastenlift, Druckschleuse, Wartungstrakt, Sensorsteg | Druckkreis; danach Sensorsteg |
-| Der Vorfall | Depot, Versuchsarchiv, Kühlkreislauf, Gegenstromhalle | Originalbänder; danach Gegenstrom |
-| Das Original | Pumpensteg, Ankerbrücke, Beobachtungskammer | Vier Ankerimpulse; danach Quellenvergleich |
-| Der Rückweg | Abgeschirmte Warte, JANUS-Kern, Notausgang | Gemeinsamer Prüfkreis und Schlussentscheidung |
+| Die Panne | Umleitung, Servicepiste, Van, Notruftor, Station N9 | Reifen und Handy untersuchen; eigenen Notruf auslösen; Empfangsregler einstellen |
+| Unter Arizona | Treppenhaus, Lastenlift, Druckschleuse, Wartungstrakt, Sensorsteg | Ventilhandrad und Manometer; danach sichere Bodenplatten freigeben |
+| Der Vorfall | Depot, Versuchsarchiv, Kühlkreislauf, Gegenstromhalle | Originalbänder zeitlich ordnen; danach gekoppelte Stellglieder drehen |
+| Das Original | Pumpensteg, Ankerbrücke, Beobachtungskammer | Vier gemeinsame Ankerimpulse; danach Quellenkanäle einzeln prüfen |
+| Der Rückweg | Abgeschirmte Warte, JANUS-Kern, Notausgang | Messstreifen abgleichen und die gemeinsame Kontur an einer Zifferntastatur eingeben |
 
-Die Umgebung verändert sich nach der Freigabe der Systeme. Die Turbine erhält Gegenstrom, Ankersegmente geben den Weg frei, Bedienbewegungen reagieren lokal und auf den anderen Geräten. Alle wichtigen Informationen sind auch ohne Ton verfügbar.
+Die Eingaben haben sichtbare Rückmeldungen. Handrad und Drehregler drehen sich, Tasten geben nach, Manometer und Bildschirm aktualisieren sich. Bedienbewegungen werden begrenzt an die anderen Plätze übertragen. Die Welt reagiert auf Freigaben: Turbinen laufen an, Ankersegmente fahren aus und Türen öffnen sich.
 
-## Was Zusammenarbeit bedeutet
+## Zwischensequenzen und Entscheidungen
 
-Pro Sequenz gibt es **ein gemeinsames System**, mit einem eigenen Bedienplatz für jede Person. Kleine, neu zusammengestellte Zweier- und Dreiertrupps dienen dem Austausch und besitzen private Funkkanäle. Der Funkschlüssel einer Person liegt bei einer anderen Person ihres Trupps. Später benötigt der gemeinsame Druckkreis alle Messgleichungen, der Sensorsteg alle Gefahrenkarten, das Archiv den Quellenvergleich und der Kern alle Messstreifen.
+Nach den gemeinsamen Systemfreigaben stoppt das Gameplay für inszenierte Zwischensequenzen. Geräte und Aufgabenoberfläche treten zurück; die Kamera zeigt die neue Situation. Die gemeinsame Spielzeit pausiert bis alle Personen die Szene gesehen oder übersprungen haben. Anhalten, nächste Einstellung, Überspringen und Wiederholen bleiben möglich. Die Filmtexte stehen im Feldbuch.
 
-Die Spielleitung prüft die Beiträge gemeinsam. Eine Person kann keinen fremden Beitrag bestätigen. Private Messblätter und Lösungen erscheinen nicht im gemeinsamen Zustand. Der öffentliche Effektkanal teilt nur eine begrenzte Stellbewegung. Die Lösungen bleiben in der Spielleitung.
+Die Wahl über Nikas Transfer folgt nach dem Quellenvergleich. In der abgeschirmten Warte entscheidet ihr über die Beweiskopie. Am Kern braucht das Team Einstimmigkeit über das Trennverfahren. Rettung, Beweise und Verfahren verändern den Schluss. Auch ein abgebrochener oder zu langsamer Einsatz besitzt ein Ende.
 
-Die Schwierigkeit verändert Gesamtzeit, Impulsfenster und Hinweiskosten. Falsche gemeinsame Bestätigungen kosten zwanzig Sekunden. Ein misslungener Ankerimpuls setzt die Folge zurück; danach kann sie mit neuer gemeinsamer Bereitschaft erneut versucht werden.
+Vier Schwierigkeitsstufen verändern Gesamtzeit, Impulsfenster und Hinweiskosten. Falsche gemeinsame Bestätigungen kosten zwanzig Sekunden. Ein misslungener Ankerimpuls setzt die Folge zurück; danach kann sie mit neuer gemeinsamer Bereitschaft erneut versucht werden.
 
-## Entscheidungen und Sicherheit des Spielstands
+Verbindungsabbrüche pausieren den Einsatz. Zurückkehrende Personen behalten ihren Platz. Die Spielleitung kann einen dauerhaft fehlenden Platz durch einen neu beigetretenen Gast ersetzen; alte Geräterevisionen verlieren ihre Gültigkeit. Ein Soloeinsatz lässt sich während seiner laufenden Runde nicht nachträglich in ein größeres Team umwandeln; dafür eine neue Runde beginnen.
 
-Die Wahl über Nikas Transfer folgt **nach** dem Originalkanalvergleich. In der abgeschirmten Warte entscheidet ihr über die Beweiskopie. Am Kern braucht das Team Einstimmigkeit über das Trennverfahren. Rettung, Beweise und Verfahren verändern den Schluss. Auch ein abgebrochener oder zu langsamer Einsatz besitzt ein eigenes Ende.
+## Klang und Zugänglichkeit
 
-Verbindungsabbrüche pausieren den Einsatz. Die zurückkehrende Person erhält denselben Bedienplatz. Die Spielleitung kann einen dauerhaft fehlenden Platz durch einen neu beigetretenen Gast ersetzen; alte Geräterevisionen verlieren dann ihre Gültigkeit. Ein alleiniger Start bleibt gesperrt.
+Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreckmomente. Die Kamera bleibt geführt. Es gibt keine automatische Computerstimme. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar; Codes lassen sich alternativ direkt eingeben. Die Welt benötigt WebGL beziehungsweise einen Browser mit Hardwarebeschleunigung. Ohne WebGL erscheint eine verständliche Meldung.
 
-## Darstellung einstellen
+## Lokal ausprobieren
 
-„Klang & Darstellung“ enthält Lautstärke, Musik, reduzierte Bewegung und Schreckmomente. Die Kamera bleibt geführt. Eine Computerstimme läuft nicht automatisch; lokales Vorlesen kann ausdrücklich eingeschaltet werden. Die Bedienfelder sind per Tastatur erreichbar. Die beschleunigte WebGL-Darstellung benötigt einen kompatiblen Browser.
+`Nullmeile-Teamprobe-starten.command` starten. Ein Fenster genügt für das Einzelspiel. Über die obere Leiste lassen sich weitere Spielerfenster öffnen, bevor der Roadtrip startet. Die lokale Probe verbindet Fenster desselben Browsers auf diesem Mac. Für mehrere Geräte die echte Einladung direkt aus Clavis verwenden.
 
-## Ausprobieren
+`vorschau/Nullmeile-Sichtprobe.html` ist eine separate Darstellungsprüfung mit allen Schauplätzen und auswählbaren Geräteabschnitten. Die Vorführung überspringt dort frühere Spielabschnitte; sie ersetzt keinen vollständigen Durchlauf. Installation und Veröffentlichung stehen in `README.md`.
 
-`Nullmeile-Teamprobe-starten.command` starten. Ein zweites Spielerfenster über die obere Leiste öffnen, getrennte Namen eintragen und in beiden Fenstern Bereitschaft erklären. Die lokale Probe verbindet Fenster desselben Browsers auf diesem Mac. Für mehrere Geräte die echte Einladung direkt aus Clavis verwenden.
+## Code und Prüfung
 
-Die separate Datei `vorschau/Nullmeile-Sichtprobe.html` ist eine Darstellungsprüfung mit allen Schauplätzen. Sie ersetzt keinen Teamdurchlauf. Die vollständige Übersicht und Installation stehen in `README.md`.
+- `arizona.js`: Schauplätze, geordneter Auftakt, Geschichte, Freigaben, Abstimmungen, Zeit, Solo-Kooperation und private Zustellung.
+- `arizona-logik.js`: deterministische asymmetrische Messaufgaben und Verbundgenerator.
+- `gaeste/arizona.js`: geführter Ablauf, einzelne Messanzeigen und Geräte, Teamfunk, Untertitel und Filmregie.
+- `gaeste/arizona-spiel.css`: neue Oberfläche und Gerätematerialien.
+- `gaeste/arizona-3d.js`: Modelle, Kameras, Schatten, räumliches Licht, Partikel und Ressourcenverwaltung.
+- `gaeste/arizona-material.js`: lokal eingebettete Materialoberflächen. `arizona-bilder.js` und `arizona-welt.js` dienen nur der Menükarte.
+- `gaeste/arizona-klang.js`: lokale Klangkulisse und dreißig Effekte.
 
-## Technische Orientierung
-
-- `arizona.js`: Schauplätze, Geschichte, gemeinsame Freigaben, Abstimmungen, Zeit und private Zustellung.
-- `arizona-logik.js`: deterministische, asymmetrische Aufgaben; der neue Verbundgenerator bedient beliebige Teamgrößen von zwei bis acht.
-- `gaeste/arizona.js`: Bedienoberfläche, automatische Regie, geführte Ortsfolge und persönliche Geräte.
-- `gaeste/arizona-3d.js`: räumliche Geräte, Kameras, Projektion, Geometrie, Partikel und Ressourcenverwaltung.
-- `gaeste/arizona-szene.js`: detailreiche 2.5D-Sets, regionale Materialbewegung, Licht und Übergänge.
-- `gaeste/arizona-erweiterung.js` / `arizona-material.js`: neue Kulissen und Materialatlas, eingebettet ohne externe Abrufe.
-
-Alle bisherigen Clavis-Räume und NACHTAKTE bleiben Bestandteil desselben Plugins.
+Die automatisierten Prüfungen umfassen vollständige Abläufe, Gerätebedienung mit einer, zwei, drei, fünf und acht Perspektiven, geordneten Notruf, private Zustellung, Wiederverbindung, Ersatz, gemeinsame Szenen, Entscheidungen und Enden. Separate Modelltests spielen weitere Teamgrößen und alle Schwierigkeiten durch. Die realen Browserbeobachtungen und die verbleibenden Grenzen sind in `tests/NULLMEILE-Sichtpruefung.md` festgehalten.
