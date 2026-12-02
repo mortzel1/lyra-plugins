@@ -1,5 +1,5 @@
 'use strict';
-/* NULLMEILE 2.2: one objective, one instrument, player-initiated contact. */
+/* NULLMEILE 2.3: one objective, one instrument, player-initiated contact. */
 (() => {
     const h = (t, a, ...c) => Clavis.el(t, a, ...c.flat(Infinity)), SY = { KREIS: '◯', DREIECK: '△', WELLE: '≈', STERN: '✦', RAUTE: '◇', KREUZ: '+' };
     const time = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -40,10 +40,33 @@
         function toast(t) { if (!t)
             return; notice.textContent = t; notice.classList.add('show'); later(5000, () => notice.classList.remove('show')); }
         function request(d) { const nr = ++z.nr; return new Promise(resolve => { const timer = later(15000, () => { z.pending.delete(nr); resolve({ richtig: false, info: 'Die Spielleitung antwortet nicht. Prüfe deine Verbindung.' }); }); z.pending.set(nr, { resolve, timer }); Promise.resolve(senden({ ...d, nr })).catch(() => { clear(timer); z.pending.delete(nr); resolve({ richtig: false, info: 'Verbindung zur Spielleitung unterbrochen.' }); }); }); }
-        function init() { if (welt || !z.room)
-            return; welt = Clavis.Arizona3D?.erstellen(world, { raeume: z.room.orte, beiOrt: id => { z.ort = id; sound.ort(id); }, beiSchritt: () => cue('schritt'), beiStatus: t => { if (t)
-                toast(t); }, beiAktion: st => { if (st.ausloesen && st.ausloesen.art === 'geraet' && !z.scene && a().prolog?.schritt === 'fertig')
-                openInstrument(); } }); welt?.ort('pannenplatz'); }
+        let marker = null;
+        function init() {
+            if (welt || !z.room) return;
+            welt = Clavis.ArizonaFilmwelt?.erstellen(world, {
+                raeume: z.room.orte,
+                beiOrt: id => { z.ort = id; sound.ort(id); },
+                beiStatus: toast
+            });
+            welt?.ort('pannenplatz');
+        }
+        function showMarker() {
+            marker?.remove();
+            marker = null;
+            welt?.hotspot(null);
+            if (!welt?.verfuegbar || z.scene || z.end || z.busy || z.mode!=='welt' || a().pausen.length || a().vote || spectator()) return;
+            const step = a().prolog?.schritt;
+            let text, select;
+            if (step === 'reifen' || (step === 'weg' && z.ort==='zugang') || (step === 'ruf' && z.ort==='mast')) {
+                text=OPENING[step][2]; select=()=>opening(step);
+            } else if (step === 'fertig' && z.room.aufgaben[a().stage]?.ort===z.ort && Clavis.ArizonaFilmwelt.geraet(z.ort)) {
+                text='Messgerät ablesen'; select=openInstrument;
+            }
+            if (!select) return;
+            marker = h('button', { type:'button', class:'az-film-hotspot', hidden:true, onclick:select, 'aria-label': text }, h('span', { 'aria-hidden':'true' }, '+'));
+            world.append(marker);
+            welt.hotspot(marker);
+        }
         function syncWorld() { welt?.stand(a(), z.state?.geloest || {}); welt?.ruhig(!prefs.bewegung); welt?.schreck?.(prefs.schreck); welt?.aktiv?.(false); welt?.pause(a().pausen.some(p => p !== 'Filmszene') || z.filmPaused); }
         function header() { return h('header', { class: 'az2-top' }, h('div', { class: 'az2-brand' }, 'NULLMEILE', h('small', {}, z.room?.orte[z.ort]?.name || 'SERVICE ROAD 9')), h('div', { class: 'az2-tools' }, h('span', { class: 'az2-clock', 'data-clock': 'true' }, time(clock())), b(a().solo ? 'Hausleitung' : 'Team ' + a().roster.filter(p => p.da).length + '/' + Math.max(1, a().roster.length), team, 'quiet', { 'aria-label': 'Team öffnen' }), b('Menü', menu, 'quiet', { 'aria-label': 'Spielmenü öffnen' }))); }
         function lobby() {
@@ -69,6 +92,7 @@
             if (z.busy || z.scene)
                 return;
             z.busy = true;
+            showMarker();
             audio();
             z.travel++;
             hud.classList.add('az2-busy');
@@ -141,6 +165,8 @@
             if (force || sig !== z.sig) {
                 z.sig = sig;
                 hud.replaceChildren(header(), z.mode === 'welt' ? objective() : h('div', { class: 'az2-instruction' }, tag(mine()?.p?.rollen[mine()?.rolle] || 'BEDIENPLATZ'), h('p', {}, z.mode === 'lesen' ? (a().solo ? 'Lies deine Anzeige ab und gleiche sie über die Hausleitung mit Nika ab.' : 'Lies deine Anzeige ab und gib die Information im Team weiter.') : 'Stelle deinen eigenen Bedienplatz ein. Bestätige erst nach dem Abgleich.')));
+                el.dataset.instrument = z.mode;
+                showMarker();
                 if (z.mode !== 'welt')
                     drawInstrument();
             }
@@ -192,11 +218,12 @@
                 return;
             closeDrawer();
             z.mode = 'lesen';
+            showMarker();
             z.sheet = 0;
             z.nikaAntwort = false;
             z.feedback = '';
             cue('klick');
-            welt?.anzeige?.({ titel: mine().p.rollen[mine().rolle].toUpperCase(), status: 'DEINE MESSANZEIGE', zeile: z.room.aufgaben[Math.min(a().stage, 7)].titel, werte: [] });
+            welt?.anzeige?.({ titel: mine().p.rollen[mine().rolle].toUpperCase(), status: 'DEINE MESSANZEIGE', zeile: z.room.aufgaben[Math.min(a().stage, 7)].titel, werte: mine().p.art==='funk' ? mine().blatt.folge.map(symbol=>SY[symbol]) : [] });
             if (welt?.verfuegbar)
                 welt.fokusGeraet(() => render(true));
             else
@@ -386,7 +413,7 @@
         function menu() { drawer('Euer Einsatz', h('div', { class: 'az2-menu' }, b('Zur aktuellen Aufgabe', () => { closeDrawer(); if (a().prolog?.schritt !== 'fertig')
             return render(true); travel(z.room.aufgaben[Math.min(a().stage, 7)].ort); }, 'primary'), b('Feldbuch', journal, 'quiet'), a().prolog?.schritt === 'fertig' ? b('Umgebung untersuchen', inspect, 'quiet') : null, b('Freigegebene Bereiche', map, 'quiet'), b('Klang & Darstellung', settings, 'quiet'), host ? b('Teampause schalten', () => request({ typ: 'arizona_pause' }), 'quiet') : null, host ? b('Referenzplätze verwalten', manage, 'quiet') : null, host ? b('Einsatz abbrechen', () => host.beenden(), 'quiet') : null), 'menu'); }
         function inspect() { const entries = z.room.funde[z.ort]; drawer('Umgebung untersuchen', h('div', {}, entries.map((f, i) => b(f[0], async () => { const r = await request({ typ: 'arizona_lesen', ort: z.ort, index: i }); if (!r.richtig)
-            return toast(r.info); cue('papier'); welt?.objekt?.(i ? 'ruf' : 'telefon'); drawer(f[0], h('div', {}, h('p', {}, f[1]), b('Zur Umgebung', () => { closeDrawer(); welt?.ueberblick(); }, 'primary'))); }, 'quiet'))), 'inspect'); }
+            return toast(r.info); cue('papier'); welt?.objekt?.('befund'); drawer(f[0], h('div', {}, h('p', {}, f[1]), b('Zur Umgebung', () => { closeDrawer(); welt?.ueberblick(); }, 'primary'))); }, 'quiet'))), 'inspect'); }
         function journal() { drawer('Euer gemeinsames Feldbuch', h('div', { class: 'az2-journal' }, a().journal.map(n => h('article', {}, tag(n.art || 'BEOBACHTUNG'), h('h3', {}, n.titel), h('p', {}, n.text)))), 'journal'); }
         function map() { drawer('Offene Wege', h('div', { class: 'az2-map' }, Object.entries(z.room.orte).filter(([id]) => a().freigegeben.includes(id)).map(([id, r]) => b(r.name, () => travel(id), id === z.ort ? 'selected' : 'quiet'))), 'map'); }
         function settings() { drawer('Klang & Darstellung', h('div', { class: 'az2-settings' }, b(K?.an?.() ? 'Geräusche ausschalten' : 'Geräusche einschalten', () => { K?.schalten?.(!K.an()); if (K.an())
@@ -404,7 +431,7 @@
             closeDrawer();
             render(true);
         } }, 'quiet')) : h('p', {}, 'Ein neuer Gast kann diesen Platz übernehmen.'))) : h('p', {}, 'Alle Perspektiven sind verbunden.')), 'manage'); }
-        function startFilm(scene, outro = false) { z.travel++; z.scene = { ...scene, outro }; z.replay = false; z.ack = false; z.shot = 0; z.filmPaused = false; z.mode = 'welt'; focus.replaceChildren(); closeDrawer(); el.dataset.cinema = 'an'; drawShot(); }
+        function startFilm(scene, outro = false) { z.travel++; z.busy=false; hud.classList.remove('az2-busy'); z.scene = { ...scene, outro }; z.replay = false; z.ack = false; z.shot = 0; z.filmPaused = false; z.mode = 'welt'; focus.replaceChildren(); closeDrawer(); el.dataset.cinema = 'an'; showMarker(); drawShot(); }
         function drawShot() {
             const scene = z.scene;
             if (!scene)

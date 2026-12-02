@@ -540,7 +540,7 @@ function raumKarte(e) {
 function arizonaKarte() {
     const e = ClavisArizona.VORLAGE, stufe = z.wahl[e.id] || e.empfohlen;
     const bild = h('div', { class: 'az-featured-art', 'aria-hidden': 'true' });
-    bild.innerHTML = Clavis.ArizonaWelt.bild('strasse');
+    bild.append(h('img', { src: Clavis.ArizonaFilmBilder.pannenplatz, alt: '', loading: 'lazy' }));
     return h('section', { class: 'az-featured' }, bild, h('div', { class: 'az-featured-shade' }), h('div', { class: 'az-featured-copy' }, h('span', { class: 'az-team-label' }, 'ALLEIN ODER IM TEAM · 1–8 PERSONEN'), h('span', { class: 'az-kicker' }, 'CLAVIS PREMIUM · VOL. III · ARIZONA'), h('h2', {}, 'NULLMEILE'), h('div', { class: 'az-featured-subtitle' }, 'PROTOKOLL JANUS'), h('p', {}, 'Eine Umleitung. Ein zerschnittener Reifen. Die einzige Notrufstelle führt in ein Labor unter Arizona. Untersucht die Panne und ruft selbst Hilfe. Was auf euren Ruf antwortet, führt tief unter die Straße.'), h('div', { class: 'az-featured-meta' }, '20 lebendige Schauplätze · feste Kameraführung · 8 gemeinsame Geräte · private Teambeiträge'), stufenWahl(e.id, e.empfohlen), h('div', { class: 'az-featured-actions' }, h('button',{class:'az-btn primary',onclick:()=>spielen(e,stufe,false)},'Allein spielen'), h('button', { class: 'az-btn', onclick: () => spielen(e, stufe, true) }, 'Team einladen →'))));
 }
 function frontierKarte() {

@@ -1,12 +1,12 @@
-# Clavis 2.2.0
+# Clavis 2.3.0
 
-**Alle Räume zentral in Clavis. NULLMEILE ist in 2.2 neu aufgebaut:** zwanzig modellierte Schauplätze mit Materialoberflächen und Schatten, geführte Kameras, ein nächster Schritt und ein eigenes Bediengerät pro Abschnitt. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Anleitung: **[NULLMEILE.md](NULLMEILE.md)**.
+**NULLMEILE wurde für Clavis 2.3 neu inszeniert.** Die Route durch Arizona führt über zwanzig fotorealistisch gestaltete Schauplätze. Räumliche Kamerabewegungen, anklickbare Objekte und separat animierte Maschinen zeigen, wie die Welt auf deine Entscheidungen reagiert. Spiel allein mit Nika am zweiten Messplatz oder mit zwei bis acht Personen. **[NULLMEILE.md](NULLMEILE.md)**
 
 **Alle Räume zentral in Clavis.** Der Bankraub „Die Schwarze Reserve“ gehört jetzt vollständig zur gleichen Installation. Neu ist **NACHTAKTE**, ein eigener Spielbereich für nichtlineare Kriminalermittlungen.
 
 ## Spielen
 
-Clavis im normalen Lyra-Plugin-Katalog auf **2.2.0** aktualisieren. Im Hauptmenü stehen zwei Bereiche bereit:
+Clavis im normalen Lyra-Plugin-Katalog auf **2.3.0** aktualisieren. Im Hauptmenü stehen zwei Bereiche bereit:
 
 | Bereich | Enthaltene Abenteuer |
 |---|---|
@@ -54,9 +54,9 @@ Weitere Startdateien:
 ## Installation und Veröffentlichung
 
 - `plugins/clavis/`: der vollständige gemeinsame Plugin-Quellcode.
-- `veroeffentlichung/release/clavis-2.2.0.lyraplugin`: signiertes Installationspaket mit allen Räumen und NACHTAKTE.
+- `veroeffentlichung/release/clavis-2.3.0.lyraplugin`: signiertes Installationspaket mit allen Räumen und NACHTAKTE.
 - `veroeffentlichung/release/katalog.json`: normaler Katalog mit weiterhin 32 Plugins.
-- `Clavis-2.2-auf-GitHub-hochladen.command`: vorbereitete Veröffentlichung der gemeinsamen Fassung. Ihre Vorprüfung vergleicht Git-Stand, Quellcode, Paketinhalt, Größen und Prüfsummen.
+- `Clavis-2.3-auf-GitHub-hochladen.command`: vorbereitete Veröffentlichung der gemeinsamen Fassung. Ihre Vorprüfung vergleicht Git-Stand, Quellcode, Paketinhalt, Größen und Prüfsummen.
 
 Das Vorbereiten dieser Dateien veröffentlicht sie noch nicht auf GitHub. Die alte separate Noir-Fassung ist unter `archiv` aufbewahrt und wird nicht mehr als eigenes Plugin veröffentlicht.
 
@@ -72,7 +72,7 @@ python3 tests/akte/pruefen.py
 
 Die Prüfungen umfassen die bisherigen Räume, den Bankraum einschließlich Festnahmen sowie NACHTAKTE mit mehreren vollständigen Ermittlungswegen, falschen Fährten, Teamabstimmungen, Autosicherung, Zeitlinie und verschiedenen Schlussvarianten. UI-Abläufe bedienen die tatsächlichen Steuerelemente in getrennten simulierten Ansichten. Der Fenstertransport wird zusätzlich mit nativen BroadcastChannels zwischen getrennten JavaScript-Kontexten geprüft.
 
-**Zusätzlich im Browser geprüft:** alle zwanzig NULLMEILE-Schauplätze mit echtem WebGL und Schatten; Solostart, eigener Notruf und erste Lösung mit Nika; Handrad und Eingabetafel einschließlich 390-Pixel-Ansicht. Details: [NULLMEILE-Sichtprüfung](tests/NULLMEILE-Sichtpruefung.md). **Grenzen:** DOM und WebAudio sind in den automatisierten Tests simuliert. Eine Hörprüfung auf Zielgeräten und eine vollständige gemeinsame Mehrgeräte-Runde über Lyra stehen aus.
+**Zusätzlich im Browser geprüft:** alle zwanzig NULLMEILE-Schauplätze mit aktivem WebGL. Fahrt, Solostart, anklickbarer Reifen und Rufknopf sowie die Übergänge zum Sender wurden direkt im Spiel angesehen. Details: [NULLMEILE-Sichtprüfung](tests/NULLMEILE-Sichtpruefung.md). **Grenzen:** DOM und WebAudio sind in den automatisierten Tests simuliert. Eine Hörprüfung auf Zielgeräten und eine vollständige gemeinsame Mehrgeräte-Runde über Lyra stehen aus.
 
 Vorschauen neu bauen:
 

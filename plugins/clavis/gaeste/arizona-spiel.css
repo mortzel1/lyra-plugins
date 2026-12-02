@@ -20,3 +20,27 @@
 @media(max-width:600px){.az2-pressure-device{gap:20px}.az2-gauge{width:113px;height:113px;border-width:6px}.az2-button.az2-handwheel{width:110px;height:110px}.az2-keypad-unit{width:215px;padding:10px 13px}.az2-keypad button{height:35px;min-height:35px}.az2-keypad-display{margin-bottom:9px;padding:5px 8px}.az2-gauge>strong{bottom:24px}.az2-gauge>small{bottom:13px}}
 
 @keyframes az2-keypress{0%{transform:translateY(3px);background:#a4824d;border-bottom-width:1px}100%{transform:translateY(0)}}@keyframes az2-tape-lift{from{transform:translateY(0)}to{transform:translateY(-5px)}}@keyframes az2-step{from{filter:brightness(1.7);transform:translateY(0)}to{transform:translateY(3px)}}.az2-keypad button.pressed{animation:az2-keypress .3s ease-out}.az2-button.az2-tape.selected{animation:az2-tape-lift .23s ease-out both}.az2-floor button.path{animation:az2-step .25s ease-out both}
+
+/* The room stays visible around one piece of equipment. */
+.az2 .az-film-canvas,.az2 .az-film-fallback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.az2 .az-film-canvas[hidden],.az2 .az-film-device[hidden],.az2 .az-film-hotspot[hidden]{display:none}
+.az2 .az2-world:after{background:linear-gradient(180deg,#070e1433,transparent 24%,transparent 73%,#080d1555)}
+.az2 .az2-goal{width:min(380px,calc(100% - 60px));padding:17px 20px 19px;border-left-color:#c8965c;background:linear-gradient(90deg,#0b1319eb,#0b1319b9);backdrop-filter:blur(7px)}
+.az2 .az2-goal h2{font-size:clamp(22px,2.1vw,30px);margin-top:5px}
+.az2 .az2-goal p{color:#d1d9d2}
+.az2 .az2-top{background:linear-gradient(#05090ee6,#05090e00);padding-top:16px;padding-bottom:24px}
+.az2 .az2-film{box-shadow:inset 0 42px #05080b,inset 0 -43px #05080b;background:linear-gradient(0deg,#03070bc2,transparent 34%,transparent 81%,#03070b4d)}
+.az2 .az2-title-card{font-weight:500!important;letter-spacing:.23em;color:#e5e3d9!important;text-shadow:0 2px 21px #000b}
+.az2 .az-film-hotspot{position:absolute;z-index:2;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #e8c99bbd;color:#f2dcbc;background:#11191ac9;box-shadow:0 0 0 5px #0e1a2038,0 4px 16px #0007;font:400 23px/1 -apple-system,sans-serif;cursor:pointer;transition:background .17s,border-color .17s,padding .17s}
+.az2 .az-film-hotspot:hover,.az2 .az-film-hotspot:focus-visible{background:#e2c699;color:#1b2225;border-color:#fff1c8}
+.az2 .az-film-hotspot:active{padding-top:5px}
+.az2 .az-film-device{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none;color:#b1e6d3;font:600 clamp(8px,1vw,16px)/1 monospace;letter-spacing:.15em;text-shadow:0 0 8px #51bd9c,0 2px 3px #010707;white-space:nowrap;mix-blend-mode:screen}
+.az2 .az-film-device[data-type=ruf]{color:#ffe0a2;text-shadow:0 0 7px #c57f28,0 2px 3px #090503}
+.az2 .az-film-device[data-type=telefon]{transform:translate(-50%,-50%) rotate(9deg);color:#e4ebed;letter-spacing:.09em}
+@media (min-width:920px){
+ .az2 .az2-instrument{right:25px;left:auto;bottom:24px;transform:none;width:min(570px,52%);background:linear-gradient(115deg,#26312ef2,#0e181bed 58%,#25322fec);box-shadow:0 16px 54px #000a,inset 0 0 0 3px #121e21}
+ .az2 .az2-instruction{max-width:320px;top:auto;bottom:28px;background:#0a151be0}
+}
+@media (max-width:600px){.az2 .az2-goal{width:calc(100% - 28px)}.az2 .az2-top{padding-top:11px}.az2 .az-film-hotspot{width:42px;height:42px}}
+
+.az-featured-art img{height:100%;width:100%;object-fit:cover;object-position:58% 49%}.az2 .az-film-device[data-type=funkpult]{font-size:clamp(18px,2.4vw,36px);color:#abf2be;text-shadow:0 0 11px #74d59a,0 1px 5px #347d36}.az2 .az-film-device[data-type=schleuse]{padding:4px 8px;background:#1a2224cf;font-size:clamp(8px,1vw,13px);border:1px solid #96c1ab60;mix-blend-mode:normal}
