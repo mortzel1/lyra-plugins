@@ -4,6 +4,10 @@ Ein Roadtrip durch Arizona endet auf einer ausgeschilderten Umleitung. Metallres
 
 Die Hausleitung erreicht keine Rettungsstelle. Nika sitzt im Quarantänetrakt einer Forschungsstation fest. Der Außensender ist mit einem gestörten Versuchsnetz gekoppelt. Euer Weg führt durch die Anlage, um unabhängige Messungen abzugleichen, die echte Nika von reproduzierten Signalen zu unterscheiden und die Außenleitung wieder freizugeben.
 
+## In Lyra spielen
+
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.1** aktualisieren. Die Lyra-Fassung enthält alle 94 Aufnahmen als lokale Bildfolgen mit 640 × 360 Pixeln bei 24 Bildern pro Sekunde.
+
 ## Allein oder gemeinsam beginnen
 
 Auf der NULLMEILE-Karte in Clavis gibt es **Allein spielen** und **Team einladen**. In der Lobby erst **Ich bin bereit**, danach **Den Roadtrip beginnen** wählen. Im Team müssen alle verbundenen Personen ihre Bereitschaft bestätigen.

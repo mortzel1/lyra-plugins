@@ -11,14 +11,7 @@
     Clavis.ArizonaVideoMedia = (id, data) => {
         const take = transfers.get(id);
         if (!take) return;
-        try {
-            const decoded = atob(data);
-            const bytes = new Uint8Array(decoded.length);
-            for (let i=0; i<decoded.length; i++) bytes[i] = decoded.charCodeAt(i);
-            take.resolve(new Blob([bytes], {type:'video/mp4'}));
-        } catch (error) {
-            take.reject(error);
-        }
+        take.resolve(data);
     };
     function footage(id, src) {
         const pending = transfers.get(id);
@@ -38,10 +31,103 @@
         return promise;
     }
 
+    // Lyra allows local image sequences in its plugin view without a media element.
+    function bildfolge({ poster, seconds }) {
+        const image = Clavis.el('img', { class:'az-video-clip', alt:'' });
+        let source = '', loaded = false, running = false, finished = false;
+        let timer = null, phase = 0, currentTake = 0, started = 0, generation = 0;
+        function stopTime() {
+            if (running) phase = Math.min(seconds, phase + (performance.now() - started) / 1000);
+            clearTimeout(timer);
+            running = false;
+        }
+        function still() {
+            if (!image.complete || !image.naturalWidth) return poster;
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = image.naturalWidth;
+                canvas.height = image.naturalHeight;
+                canvas.getContext('2d').drawImage(image, 0, 0);
+                return canvas.toDataURL('image/webp', .82);
+            } catch (_) {
+                return poster;
+            }
+        }
+        return Object.assign(image, {
+            loop:false,
+            setFilm(url) {
+                source = url;
+                const current = ++generation;
+                const preloader = new Image();
+                preloader.onload = () => {
+                    if (generation !== current) return;
+                    loaded = true;
+                    image.src = poster;
+                    image.dispatchEvent(new Event('loadeddata'));
+                };
+                preloader.onerror = () => {
+                    if (generation === current) image.dispatchEvent(new Event('error'));
+                };
+                preloader.src = source;
+            },
+            load() {
+                generation++;
+                stopTime();
+                source = '';
+                loaded = false;
+                phase = 0;
+                finished = false;
+            },
+            play() {
+                if (!loaded || running || finished) return Promise.resolve();
+                // A new URL identity starts this shot from its first image.
+                image.src = source + '#aufnahme-' + ++currentTake;
+                running = true;
+                started = performance.now();
+                if (!image.loop) {
+                    timer = setTimeout(() => {
+                        stopTime();
+                        finished = true;
+                        phase = seconds;
+                        image.dispatchEvent(new Event('ended'));
+                    }, Math.max(0, seconds - phase) * 1000);
+                }
+                return Promise.resolve();
+            },
+            pause() {
+                if (!running) return;
+                stopTime();
+                image.src = still();
+            },
+            restartFilm() {
+                phase = 0;
+                finished = false;
+            },
+            getVideoState: () => ({ phase, running, finished })
+        });
+    }
+
+    function bildsteuerung(clip, poster) {
+        const view = bildfolge({poster, seconds:clip.seconds});
+        Object.defineProperties(view, {
+            paused:{get() { return !view.getVideoState().running; }},
+            ended:{get() { return view.getVideoState().finished; }},
+            currentTime:{
+                get() { return view.getVideoState().phase; },
+                set() {
+                    view.pause();
+                    view.restartFilm();
+                }
+            }
+        });
+        return view;
+    }
+
     function erstellen(root, { raeume, beiOrt = () => {}, beiStatus = () => {} }) {
         const directory = Clavis.ArizonaVideoClips;
         if (!directory?.base || typeof ResizeObserver !== 'function') return null;
         const { base, clips, posters, pressure } = directory;
+        const images = directory.format === 'avif';
         const layer = Clavis.el('div', { class: 'az-video-layer', 'aria-hidden': 'true' });
         const frame = Clavis.el('div', { class: 'az-video-frame' });
         const dial = Clavis.el('img', { class: 'az-video-dial', alt: '', hidden: true, draggable: false });
@@ -103,11 +189,16 @@
                 return slot;
             }
             const opened = clips[id];
-            const video = Clavis.el('video', { class:'az-video-clip', muted:true, playsinline:true, preload:'auto', 'data-clip':id });
-            video.muted = true;
-            video.playsInline = true;
-            video.poster = posters[opened.poster];
-            video.disablePictureInPicture = true;
+            const video = images
+                ? bildsteuerung(opened, posters[opened.poster])
+                : Clavis.el('video', { class:'az-video-clip', muted:true, playsinline:true, preload:'auto' });
+            video.dataset.clip = id;
+            if (!images) {
+                video.muted = true;
+                video.playsInline = true;
+                video.poster = posters[opened.poster];
+                video.disablePictureInPicture = true;
+            }
             let finish;
             const slot = {
                 id, video, ready: new Promise(resolve => { finish = resolve; }),
@@ -126,11 +217,18 @@
             video.addEventListener('error', unavailable, { once:true });
             slots.set(id, slot);
             frame.insertBefore(video, dial);
-            footage(opened.key, path(opened.file)).then(blob => {
+            footage(opened.key, path(opened.file)).then(data => {
                 if (dead || slots.get(id)!==slot) return;
-                slot.url = URL.createObjectURL(blob);
-                video.src = slot.url;
-                video.load();
+                if (images) {
+                    video.setFilm('data:image/avif;base64,' + data);
+                } else {
+                    const decoded = atob(data);
+                    const bytes = new Uint8Array(decoded.length);
+                    for (let i=0; i<decoded.length; i++) bytes[i] = decoded.charCodeAt(i);
+                    slot.url = URL.createObjectURL(new Blob([bytes], {type:'video/mp4'}));
+                    video.src = slot.url;
+                    video.load();
+                }
             }).catch(unavailable);
             prune();
             return slot;
