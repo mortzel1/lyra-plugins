@@ -6,7 +6,7 @@ Die Hausleitung erreicht keine Rettungsstelle. Nika sitzt im Quarantänetrakt ei
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.1** aktualisieren. Die Lyra-Fassung enthält alle 94 Aufnahmen als lokale Bildfolgen mit 640 × 360 Pixeln bei 24 Bildern pro Sekunde.
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.2** aktualisieren. Die Lyra-Fassung enthält alle 94 Aufnahmen als lokale Bildfolgen mit 768 × 432 Pixeln bei 24 Bildern pro Sekunde.
 
 ## Allein oder gemeinsam beginnen
 
@@ -20,7 +20,7 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 
 Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
 
-Die Druckschleuse verwendet die Full-HD-Aufnahmen und Manometerstellungen der Blender-Spielprobe. Die übrigen Filme wurden aus den 3D-Drehorten von JANUS mit zusätzlicher Kulisse und eigener Lichtregie in 1280 × 720 gerendert. Alle Videos laufen mit 24 Bildern pro Sekunde. Der Player bereitet erreichbare Folgeclips vor und hält das letzte Bild bei einem Wechsel bis zur kurzen Überblendung fest. Die Medien sind lokal im Clavis-Plugin enthalten.
+Die Druckschleuse verwendet die bekannten Blender-Aufnahmen und Manometerstellungen. Die Außen- und Laboraufnahmen wurden für 2.5.2 aus korrigierten Kamerapositionen und mit überarbeiteter Kulisse neu gerendert. Die Blickachsen an Straße, Tor und Funkstation sind frei. Das Handy ist auf einem Halter befestigt. Die Laborräume verwenden neue Kabeltrassen, Maschinenfundamente und Wasserkanäle. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest.
 
 Der Auftakt wechselt zwischen Fahrerperspektive, Umleitung, laufendem Rad, Panne und abgestelltem Van. Klicke den Reifen oder Rufknopf direkt im Bild an. Die Szene blendet in eine Nahaufnahme über.
 Zunächst erscheint genau ein nächster Schritt. Am Gerät siehst du entweder deine Messanzeige oder deine Bedienelemente. Hilfe, Funk, Feldbuch, freigegebene Wege und Umgebungsbeobachtungen werden nur auf Wunsch geöffnet. Ein Bündel paralleler Rätseltafeln verdeckt die Welt nicht mehr.
