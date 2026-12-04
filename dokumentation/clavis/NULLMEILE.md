@@ -6,7 +6,7 @@ Die Hausleitung erreicht keine Rettungsstelle. Nika sitzt im Quarantänetrakt ei
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.2** aktualisieren. Die Lyra-Fassung enthält alle 94 Aufnahmen als lokale Bildfolgen mit 768 × 432 Pixeln bei 24 Bildern pro Sekunde.
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.3** aktualisieren. Die Lyra-Fassung enthält 94 animierte Aufnahmen bei 24 Bildern pro Sekunde.
 
 ## Allein oder gemeinsam beginnen
 
@@ -20,7 +20,7 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 
 Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
 
-Die Druckschleuse verwendet die bekannten Blender-Aufnahmen und Manometerstellungen. Die Außen- und Laboraufnahmen wurden für 2.5.2 aus korrigierten Kamerapositionen und mit überarbeiteter Kulisse neu gerendert. Die Blickachsen an Straße, Tor und Funkstation sind frei. Das Handy ist auf einem Halter befestigt. Die Laborräume verwenden neue Kabeltrassen, Maschinenfundamente und Wasserkanäle. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest.
+Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Die Außen- und Laboraufnahmen verwenden detailliertere Oberflächen für Beton, Fels, Asphalt und Stahl. Bodengitter, Wartungsschilder und Gebrauchsspuren geben der Anlage Maßstab. Am Funkhaus sind die Zuleitung, Scharniere und Abflüsse ausmodelliert. Im Pumpensteg laufen die Rohre in eigens modellierte Pumpen ein. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest.
 
 Der Auftakt wechselt zwischen Fahrerperspektive, Umleitung, laufendem Rad, Panne und abgestelltem Van. Klicke den Reifen oder Rufknopf direkt im Bild an. Die Szene blendet in eine Nahaufnahme über.
 Zunächst erscheint genau ein nächster Schritt. Am Gerät siehst du entweder deine Messanzeige oder deine Bedienelemente. Hilfe, Funk, Feldbuch, freigegebene Wege und Umgebungsbeobachtungen werden nur auf Wunsch geöffnet. Ein Bündel paralleler Rätseltafeln verdeckt die Welt nicht mehr.
@@ -49,7 +49,9 @@ Verbindungsabbrüche pausieren den Einsatz. Zurückkehrende Personen behalten ih
 
 ## Klang und Zugänglichkeit
 
-Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreckmomente. Die Kamera bleibt geführt. Es gibt keine automatische Computerstimme. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar; Codes lassen sich alternativ direkt eingeben. Die Wiedergabe verwendet die Videofunktion des Browsers. Reduzierte Bewegung hält die Aufnahmen an einzelnen Bildern an.
+Ein Klaviermotiv mit tiefen Streicherklängen begleitet den Roadtrip. Beim Abstieg wechselt die Harmonie. Die Funkwarte lässt der Musik mehr Zeit, und der Kern übernimmt dieselbe Melodie mit einem unruhigeren Bass. Funk, Motor, Schritte und andere Geräusche setzen bei einzelnen Ereignissen ein. Über **Klang & Darstellung** regelst du die Lautstärke oder schaltest nur die Musik ab.
+
+Die Kamera folgt einer festen Regie. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar. Codes lassen sich alternativ direkt eingeben. Reduzierte Bewegung hält die Aufnahmen an einzelnen Bildern an.
 
 ## Lokal ausprobieren
 
@@ -65,6 +67,6 @@ Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreck
 - `vorschau/videotracking/produktion/` enthält Drehplan, lokale Renderbühne und den Medienexport. Für einen erneuten Render benötigt die Bühne die Modelldateien aus `Clavis-2.4-Nullmeile-3D.zip`.
 - `gaeste/arizona-film-szenen.js` kalibriert die Gerätepunkte und beweglichen Regionen pro Einstellung.
 - `gaeste/arizona-film-bilder.js` enthält die lokalen WebP-Kulissen und zusätzlichen Einstellungen.
-- `gaeste/arizona-klang.js`: lokale Klangkulisse und dreißig Effekte.
+- `gaeste/arizona-klang.js`: örtlich wechselnde Partitur, Klavier- und Streicherstimmen, dreißig ereignisgebundene Geräusche.
 
 Die automatisierten Prüfungen umfassen vollständige Abläufe, Gerätebedienung mit einer, zwei, drei, fünf und acht Perspektiven, geordneten Notruf, private Zustellung, Wiederverbindung, Ersatz, gemeinsame Szenen, Entscheidungen und Enden. Separate Modelltests spielen weitere Teamgrößen und alle Schwierigkeiten durch. Die realen Browserbeobachtungen und die verbleibenden Grenzen sind in `tests/NULLMEILE-Sichtpruefung.md` festgehalten.

@@ -2,7 +2,57 @@
 /* Eigene, räumliche JANUS-Klangregie. Alle Quellen und Timer gehören dieser Sitzung. */
 Clavis.ArizonaKlang = function () {
     const K = Clavis.klang;
-    let ctx, bus, ort = 'strasse', an = false, gewollt = false, musik = true, laut = .6, duck = false, spannung = 0, takt = null, schritt = 0;
+    let ctx, bus, master, musicBus, scoreFilter, ort = 'strasse', an = false, gewollt = false,
+        musik = true, laut = .6, duck = false, spannung = 0, takt = null, schritt = 0;
+    let nextBar = 0, bar = 0, arrangement = 'road', strings;
+    const outside = ['umleitung','strasse','pannenplatz','zugang','mast'];
+    const themes = {
+        road: {
+            beat: .94, bass: [40,36,43,35], inner: [55,55,57,54],
+            melody: [
+                [[0,64,.18],[1,67,.16],[2.5,71,.21]],
+                [[.5,66,.15],[2,64,.19],[3,62,.13]],
+                [[0,59,.16],[1.5,62,.16],[2.5,67,.19]],
+                [[.5,66,.16],[2,63,.15],[3.25,59,.12]]
+            ]
+        },
+        threshold: {
+            beat: .84, bass: [40,41,36,35], inner: [59,60,55,57],
+            melody: [
+                [[0,64,.17],[1,67,.14],[2.5,71,.17]],
+                [[0,65,.14],[2,60,.13]],
+                [[.75,67,.16],[2.75,64,.19]],
+                [[0,66,.15],[2,63,.14],[3.5,59,.15]]
+            ]
+        },
+        facility: {
+            beat: .88, bass: [40,36,45,35], inner: [55,59,60,57],
+            melody: [
+                [[0,64,.17],[1,67,.15],[2.5,71,.20]],
+                [[1,72,.17],[2.5,67,.15]],
+                [[0,69,.17],[1.5,64,.17],[3,60,.14]],
+                [[0,66,.16],[2,62,.16],[3,63,.12]]
+            ]
+        },
+        refuge: {
+            beat: 1.06, bass: [36,43,45,40], inner: [55,59,60,55],
+            melody: [
+                [[0,60,.18],[1.5,64,.16],[2.5,67,.17]],
+                [[0,71,.15],[2,67,.14]],
+                [[.5,69,.16],[2.5,64,.16]],
+                [[0,64,.15],[1.5,67,.13],[3,59,.12]]
+            ]
+        },
+        core: {
+            beat: .74, bass: [40,46,41,35], inner: [55,64,60,57],
+            melody: [
+                [[0,64,.18],[1,67,.16],[2.5,71,.18]],
+                [[.5,70,.15],[2,64,.17]],
+                [[0,65,.16],[1.5,60,.15],[3,65,.14]],
+                [[0,66,.16],[2,63,.15],[3,59,.13]]
+            ]
+        }
+    };
     const nodes = new Set(), timers = new Set(), own = n => (nodes.add(n), n);
     const ok = () => an && K.an() && !document.hidden && ctx && bus;
     const later = (ms, f) => {
@@ -14,7 +64,75 @@ Clavis.ArizonaKlang = function () {
         timers.add(t);
         return t;
     };
-    function env(d, amp, pan = 0, delay = 0) { const g = own(ctx.createGain()), p = own(ctx.createStereoPanner()), t = ctx.currentTime + delay; p.pan.value = pan; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(amp, t + .025); g.gain.exponentialRampToValueAtTime(.0001, t + d); g.connect(p).connect(bus); later((d + delay + .3) * 1000, () => { g.disconnect(); p.disconnect(); nodes.delete(g); nodes.delete(p); }); return { g, t }; }
+    function env(d, amp, pan = 0, delay = 0, target = bus, attack = .025, sustain = null) {
+        const g = own(ctx.createGain()), p = own(ctx.createStereoPanner()), t = ctx.currentTime + delay;
+        p.pan.value = pan;
+        g.gain.setValueAtTime(.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + attack);
+        if (sustain) g.gain.linearRampToValueAtTime(amp * sustain, t + d * .72);
+        g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        g.connect(p).connect(target);
+        later((d + delay + .3) * 1000, () => { g.disconnect(); p.disconnect(); nodes.delete(g); nodes.delete(p); });
+        return { g, t };
+    }
+
+    const hz = key => 440 * 2 ** ((key - 69) / 12);
+
+    function piano(key, amp, at) {
+        const fundamental = hz(key);
+        // A soft felt strike. The upper partials fall away before the string body.
+        const partials = [[1, .59, 2.16], [1.0022, .28, 1.93], [2.002, .22, 1.13],
+            [3.01, .077, .57], [4.027, .048, .32], [6.11, .018, .15]];
+        partials.forEach(([ratio, level, length], i) => {
+            const duration = length * (1.1 - (key - 57) * .014);
+            const { g, t } = env(duration, amp * level, i === 1 ? .13 : -.19, at - ctx.currentTime, musicBus, .016);
+            const voice = own(ctx.createOscillator());
+            voice.frequency.value = fundamental * ratio;
+            voice.connect(g);
+            voice.start(t);
+            voice.stop(t + duration + .03);
+            voice.onended = () => { voice.disconnect(); nodes.delete(voice); };
+        });
+    }
+
+    function bow(key, amp, at, length, pan) {
+        const { g, t } = env(length, amp, pan, at - ctx.currentTime, musicBus, .68, .74);
+        const voice = own(ctx.createOscillator());
+        const f = hz(key);
+        if (strings) voice.setPeriodicWave(strings);
+        else voice.type = 'triangle';
+        voice.frequency.setValueAtTime(f * .998, t);
+        voice.frequency.linearRampToValueAtTime(f * 1.003, t + length * .53);
+        voice.frequency.linearRampToValueAtTime(f, t + length * .8);
+        voice.connect(g);
+        voice.start(t);
+        voice.stop(t + length + .04);
+        voice.onended = () => { voice.disconnect(); nodes.delete(voice); };
+    }
+
+    function locate() {
+        if (['funkwarte','notausgang'].includes(ort)) return 'refuge';
+        if (['kern','quarantaene'].includes(ort)) return 'core';
+        if (['zugang','mast','treppe','lift','schleuse'].includes(ort)) return 'threshold';
+        return outside.includes(ort) ? 'road' : 'facility';
+    }
+
+    function scheduleScore() {
+        if (!ok() || !musik || nextBar > ctx.currentTime + .28) return;
+        const at = Math.max(nextBar, ctx.currentTime + .035);
+        const theme = themes[arrangement];
+        const i = bar++ % theme.melody.length;
+        const duration = theme.beat * 4;
+        nextBar = at + duration;
+        bow(theme.bass[i], .097, at, duration + .56, -.21);
+        bow(theme.inner[i], arrangement === 'core' ? .062 : .041, at + .24, duration + .41, .32);
+        for (const [beat, key, amp] of theme.melody[i]) piano(key, amp, at + beat * theme.beat);
+        if (arrangement === 'core' || (spannung > .55 && arrangement !== 'refuge')) {
+            const low = theme.bass[i] + 12;
+            piano(low, .092, at + 1.5 * theme.beat);
+            piano(low, .073, at + 3.5 * theme.beat);
+        }
+    }
     function tone(f, d = .5, a = .04, pan = 0, to = null, delay = 0, type = 'sine') {
         if (!ok())
             return;
@@ -44,19 +162,19 @@ Clavis.ArizonaKlang = function () {
         if (!ok())
             return;
         if (art === 'wind' || art === 'sand') {
-            noise(6, .1, 470, -.5, 'lowpass');
-            noise(5, .035, 1600, .6);
+            noise(2.5, .034, 430, -.5, 'lowpass');
+            noise(1.7, .009, 1500, .6, 'bandpass', .4);
         }
         else if(art==='gong'){[392,784.4,1178].forEach((f,i)=>tone(f,2.4,.045/(i+1),-.25,f*.998));noise(.045,.03,2200,-.25,'highpass');}
         else if(art==='kies'){noise(.4,.045,1800,.3,'highpass');noise(.25,.025,650,-.2);}
         else if (art === 'radio') {
-            noise(5, .025, 1400, -.4);
-            noise(4.5, .045, 190, 0, 'lowpass');
-            for (let repeat=0; repeat<2; repeat++) [164.81,196,220,174.61].forEach((f,i)=>tone(f,.85,.035,-.35,f*.994,repeat*2.2+i*.42,'triangle'));
+            noise(.31, .038, 1470, -.4);
+            noise(.17, .022, 2400, -.4, 'bandpass', 1.22);
+            [659.25,493.88].forEach((f,i)=>tone(f,.18,.018,-.35,null,.35+i*.18,'triangle'));
         }
         else if (art === 'motor') {
             [43, 86, 129].forEach((f, i) => tone(f, 5, .07 / (i + 1), -.5, f * .85));
-            noise(4, .04, 180, -.4, 'lowpass');
+            noise(1.45, .023, 160, -.4, 'lowpass');
         }
         else if (art === 'reifen') {
             noise(.18, .2, 1800, .6, 'highpass');
@@ -64,7 +182,7 @@ Clavis.ArizonaKlang = function () {
             tone(57, 1, .08, .2, 24);
         }
         else if (art === 'funk' || art === 'intercom') {
-            noise(.9, .065, 1100, -.55);
+            noise(.25, .043, 1100, -.55);
             [0, .2, .58].forEach((x, i) => tone([660, 550, 440][i], .12, .035, -.5, null, x));
         }
         else if (art === 'druck') {
@@ -86,8 +204,8 @@ Clavis.ArizonaKlang = function () {
             [196, 195, 194.2].forEach((f, i) => tone(f, 2.5, .018, i % 2 ? .5 : -.5, f * .8, i * .25));
         }
         else if (art === 'strom') {
-            noise(3, .09, 180, 0, 'lowpass');
-            [50, 100, 150].forEach((f, i) => tone(f, 3, .05 / (i + 1), -.3, f * 1.1));
+            noise(.15, .043, 1470, -.3);
+            [50, 100, 150].forEach((f, i) => tone(f, 1.8, .048 / (i + 1), -.3, f * 1.1));
         }
         else if (art === 'anker' || art === 'gut') {
             [174.61, 261.63, 349.23].forEach((f, i) => tone(f, 1.4, .045, 0, null, i * .13, 'triangle'));
@@ -146,8 +264,10 @@ Clavis.ArizonaKlang = function () {
         }
     }
     function stop(merken = false) {
-        if (!merken)
+        if (!merken) {
             gewollt = false;
+            bar = 0;
+        }
         an = false;
         clearInterval(takt);
         takt = null;
@@ -161,60 +281,69 @@ Clavis.ArizonaKlang = function () {
             catch (_) { }
         }
         nodes.clear();
-        bus = null;
+        bus = master = musicBus = scoreFilter = null;
     }
     function start(o = ort) {
-        stop();
+        if (an) {
+            move(o);
+            return;
+        }
         ort = o;
+        arrangement = locate();
         gewollt = true;
         if (!K.an() || document.hidden || !K.bereit() || !K.intern)
             return;
         ctx = K.intern.ctx();
         an = true;
         bus = own(ctx.createGain());
-        bus.gain.value = laut * (duck ? .3 : 1);
         const comp = own(ctx.createDynamicsCompressor());
         comp.threshold.value = -21;
         comp.knee.value = 20;
         comp.ratio.value = 6;
         comp.attack.value = .008;
         comp.release.value = .5;
-        bus.connect(comp).connect(K.intern.haupt());
+        master = own(ctx.createGain());
+        master.gain.value = laut * (duck ? .3 : 1);
+        bus.connect(comp).connect(master).connect(K.intern.haupt());
         const delay = own(ctx.createDelay(1)), feed = own(ctx.createGain()), wet = own(ctx.createGain()), filter = own(ctx.createBiquadFilter());
-        delay.delayTime.value = ['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? .12 : .31;
-        feed.gain.value = .14;
-        wet.gain.value = .1;
+        delay.delayTime.value = .24;
+        feed.gain.value = .16;
+        wet.gain.value = .16;
         filter.type = 'lowpass';
         filter.frequency.value = 1450;
         bus.connect(delay);
         delay.connect(wet).connect(comp);
         delay.connect(filter).connect(feed).connect(delay);
-        const src = own(K.intern.rauschQuelle()), f = own(ctx.createBiquadFilter()), g = own(ctx.createGain());
-        f.type = 'lowpass';
-        f.frequency.value = ['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? 750 : 210;
-        g.gain.value = .027;
-        src.connect(f).connect(g).connect(bus);
-        src.start();
-        if (musik)
-            for (const freq of [43.65, 65.42, 87.4]) {
-                const o = own(ctx.createOscillator()), a = own(ctx.createGain());
-                o.frequency.value = freq;
-                a.gain.value = .009;
-                o.connect(a).connect(bus);
-                o.start();
-            }
+        musicBus = own(ctx.createGain());
+        musicBus.gain.value = musik ? 1 : 0;
+        scoreFilter = own(ctx.createBiquadFilter());
+        scoreFilter.type = 'lowpass';
+        scoreFilter.frequency.value = scoreBrightness();
+        scoreFilter.Q.value = .35;
+        musicBus.connect(scoreFilter).connect(bus);
+        strings = ctx.createPeriodicWave?.(new Float32Array(10), Float32Array.of(0, .82, .44, .26, .12, .09, .04, .052, .022, .025));
         schritt = 0;
+        nextBar = ctx.currentTime + .05;
+        scheduleScore();
         takt = setInterval(() => {
             if (!ok())
                 return;
+            scheduleScore();
             schritt++;
-            if (schritt % 12 === 0)
-                cue(['umleitung','strasse','pannenplatz','zugang','mast'].includes(ort) ? 'wind' : 'strom');
-            if (schritt % 29 === 0 && ['gang', 'archiv', 'beobachtung'].includes(ort))
+            if (schritt % 311 === 0 && ['gang', 'archiv', 'beobachtung'].includes(ort))
                 cue('klopfen');
-            if (spannung > .5 && schritt % 5 === 0)
-                cue('herz');
-        }, 1000);
+        }, 125);
+    }
+    function scoreBrightness() {
+        return {road:4100, threshold:2900, facility:3200, refuge:2700, core:3900}[arrangement];
+    }
+    function move(o) {
+        ort = o;
+        const next = locate();
+        if (next === arrangement) return;
+        arrangement = next;
+        bar = 0;
+        if (scoreFilter) scoreFilter.frequency.setTargetAtTime(scoreBrightness(), ctx.currentTime, .35);
     }
     const visibility = () => {
         if (document.hidden)
@@ -230,22 +359,20 @@ Clavis.ArizonaKlang = function () {
             start(ort);
     };
     document.addEventListener('clavis-klang', mute);
-    return { start, stop, cue, ort(o) {
-            if (o !== ort && gewollt)
-                start(o);
-            else
-                ort = o;
-        }, laut(v) {
+    function updateVolume() {
+        if (master) master.gain.setTargetAtTime(laut * (duck ? .3 : 1), ctx.currentTime, .075);
+    }
+    return { start, stop, cue, ort: move, laut(v) {
             laut = Math.max(0, Math.min(1, Number(v) || 0));
-            if (bus)
-                bus.gain.value = laut * (duck ? .3 : 1);
+            updateVolume();
         }, musik(v) {
+            if (musik === !!v) return;
             musik = !!v;
-            if (gewollt)
-                start(ort);
+            if (!musicBus) return;
+            musicBus.gain.setTargetAtTime(musik ? 1 : 0, ctx.currentTime, .19);
+            if (musik) scheduleScore();
         }, ducken(v) {
             duck = !!v;
-            if (bus)
-                bus.gain.value = laut * (duck ? .3 : 1);
+            updateVolume();
         }, spannung(v) { spannung = Math.max(0, Math.min(1, v)); }, dispose() { stop(); document.removeEventListener('visibilitychange', visibility); document.removeEventListener('clavis-klang', mute); } };
 };
