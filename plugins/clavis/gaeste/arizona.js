@@ -43,11 +43,13 @@
         let marker = null;
         function init() {
             if (welt || !z.room) return;
-            welt = Clavis.ArizonaFilmwelt?.erstellen(world, {
+            const configuration = {
                 raeume: z.room.orte,
                 beiOrt: id => { z.ort = id; sound.ort(id); },
                 beiStatus: toast
-            });
+            };
+            welt = Clavis.ArizonaVideoWelt?.erstellen(world, configuration)
+                || Clavis.ArizonaFilmwelt?.erstellen(world, configuration);
             welt?.ort('pannenplatz');
         }
         function showMarker() {
@@ -59,7 +61,7 @@
             let text, select;
             if (step === 'reifen' || (step === 'weg' && z.ort==='zugang') || (step === 'ruf' && z.ort==='mast')) {
                 text=OPENING[step][2]; select=()=>opening(step);
-            } else if (step === 'fertig' && z.room.aufgaben[a().stage]?.ort===z.ort && Clavis.ArizonaFilmwelt.geraet(z.ort)) {
+            } else if (step === 'fertig' && z.room.aufgaben[a().stage]?.ort===z.ort && (Clavis.ArizonaVideoWelt || Clavis.ArizonaFilmwelt)?.geraet(z.ort)) {
                 text='Messgerät ablesen'; select=openInstrument;
             }
             if (!select) return;
@@ -234,7 +236,7 @@
             const v = p?.art === 'gang' ? [0] : p?.art === 'echo' ? [0, 1, 2, 3, 4] : p?.art === 'strom' ? [0, 0] : p?.art === 'funk' ? '00' : p?.art === 'nullpunkt' ? '0000' : 0;
             z.drafts.set(key, v);
         } return z.drafts.get(key); }
-        function set(v) { z.drafts.set(draftKey(), v); cue('klick'); const p = mine()?.p; const val = typeof v === 'number' ? v / 16 : typeof v === 'string' ? Number(v) / (v.length === 2 ? 99 : 9999) : Math.min(1, (v?.length || 0) / 8); welt?.reaktion(val, false, { role: mine()?.rolle, path: p?.art === 'gang' ? v : undefined, channel: p?.art === 'zeugen' ? v : undefined }); welt?.anzeige?.({ status: 'STELLUNG GEÄNDERT', werte: Array.isArray(v) ? v.map(x => x + ((p.art === 'gang' || p.art === 'echo') ? 1 : 0)) : [v] }); const now = Date.now(); if (now - (z.lastPhysical || 0) > 140) {
+        function set(v) { z.drafts.set(draftKey(), v); cue('klick'); const p = mine()?.p; const val = typeof v === 'number' ? v / 16 : typeof v === 'string' ? Number(v) / (v.length === 2 ? 99 : 9999) : Math.min(1, (v?.length || 0) / 8); welt?.reaktion(val, false, { role: mine()?.rolle, local:true, path: p?.art === 'gang' ? v : undefined, channel: p?.art === 'zeugen' ? v : undefined }); welt?.anzeige?.({ status: 'STELLUNG GEÄNDERT', werte: Array.isArray(v) ? v.map(x => x + ((p.art === 'gang' || p.art === 'echo') ? 1 : 0)) : [v] }); const now = Date.now(); if (now - (z.lastPhysical || 0) > 140) {
             z.lastPhysical = now;
             senden({ typ: 'arizona_stellen', gruppe: g().id, rev: z.priv.rev, wert: val });
         } }
@@ -382,11 +384,11 @@
             else
                 chat('gruppe'); }, 'quiet'), b('Hilfe', help, 'quiet'))));
         }
-        async function submit() { const group = g(), id = group.id; cue('relais'); welt?.reaktion(.8); const r = await request({ typ: 'arizona_beitrag', gruppe: id, rev: z.priv.rev, impuls: group.impuls, antwort: value() }); if (g()?.id !== id)
+        async function submit() { const group = g(), id = group.id; cue('relais'); welt?.reaktion(.8); const r = await request({ typ: 'arizona_beitrag', gruppe: id, rev: z.priv.rev, impuls: group.impuls, antwort: value() }); if (g()?.id !== id || g().versuche > group.versuche)
             return; z.feedback = r.info; if (!r.richtig) {
             cue('fehler');
             toast(r.info);
-            welt?.reaktion(.2, true);
+            welt?.reaktion(.2, true, { fehler:true });
         }
         else
             cue('klick'); drawInstrument(); }
@@ -441,32 +443,43 @@
                 return ackFilm();
             const token = ++z.filmToken;
             clear(filmTimer);
-            welt?.regie(shot);
+            const filmReady = welt?.regie(shot, scene.zeilen[z.shot + 1]);
             welt?.pause(false);
             z.filmPaused = false;
             shotLeft = (shot.dauer || 5) * 1000;
-            shotStart = Date.now();
+            shotStart = null;
+            let canPlay = false;
             const next = () => { if (token !== z.filmToken)
                 return; if (++z.shot < scene.zeilen.length)
                 drawShot();
             else
                 ackFilm(); };
             const pauseButton = b('Ⅱ', () => { z.filmPaused = !z.filmPaused; welt?.pause(z.filmPaused); clear(filmTimer); if (z.filmPaused) {
-                shotLeft = Math.max(0, shotLeft - (Date.now() - shotStart));
+                if (shotStart !== null) shotLeft = Math.max(0, shotLeft - (Date.now() - shotStart));
+                shotStart = null;
                 pauseButton.textContent = '▶';
             }
             else {
-                shotStart = Date.now();
                 pauseButton.textContent = 'Ⅱ';
-                filmTimer = later(shotLeft, next);
+                if (canPlay) {
+                    shotStart = Date.now();
+                    filmTimer = later(shotLeft, next);
+                }
             } }, 'quiet', { 'aria-label': 'Film anhalten oder fortsetzen' });
             cinema.replaceChildren(h('section', { class: 'az2-film', role: 'dialog', 'aria-modal': 'true', 'aria-label': scene.titel }, h('div', { class: 'az2-film-top' }, tag(scene.titel), h('div', {}, pauseButton, b('Szene überspringen', ackFilm, 'quiet'))), shot.text ? h('p', { class: 'az2-subtitle', 'aria-live': 'polite' }, shot.text) : null, shot.bild === 'titel' ? h('h1', { class: 'az2-title-card' }, 'NULLMEILE') : null, h('div', { class: 'az2-film-bottom' }, h('div', { class: 'az2-shot-track' }, scene.zeilen.map((_, i) => h('i', { class: i <= z.shot ? 'on' : '' }))), b('Nächste Einstellung →', next, 'quiet'))));
-            if (shot.effekt === 'reifen')
-                later(900, () => { if (z.filmToken === token)
-                    cue('reifen'); });
-            else
-                cue(shot.effekt);
-            filmTimer = later(shotLeft, next);
+            const beginShot = () => {
+                if (token !== z.filmToken || z.dead) return;
+                canPlay = true;
+                if (shot.effekt === 'reifen')
+                    later(900, () => { if (z.filmToken === token) cue('reifen'); });
+                else cue(shot.effekt);
+                if (!z.filmPaused) {
+                    shotStart = Date.now();
+                    filmTimer = later(shotLeft, next);
+                }
+            };
+            if (filmReady?.then) filmReady.then(beginShot, beginShot);
+            else beginShot();
         }
         async function ackFilm() { if (!z.scene)
             return; z.replay = false; clear(filmTimer); z.filmToken++; z.filmPaused = false; welt?.pause(false); if (z.scene.outro) {
@@ -487,7 +500,7 @@
             cinema.replaceChildren(h('section', { class: 'az2-film az2-wait', role: 'dialog', 'aria-label': 'Gemeinsame Szene' }, h('div', {}, tag('DIE GEMEINSAME ZEIT PAUSIERT'), h('h2', {}, 'Ein Augenblick für alle.'), h('p', {}, (a().scene?.bestaetigt.length || 0) + '/' + a().roster.length + ' haben die Szene gesehen.'), b('Szene noch einmal ansehen', () => { z.ack = false; z.replay = true; z.shot = 0; drawShot(); }, 'quiet'), host ? b('Referenzplätze verwalten', manage, 'quiet') : null)));
         }
         function end(e) { if (z.end)
-            return; z.end = e; z.travel++; const f = e.arizona; startFilm({ id: 'outro', titel: f.titel, zeilen: [{ titel: f.titel, text: f.text, ort: 'kern', bild: 'kern', effekt: e.geschafft ? 'nullpunkt' : 'riss', dauer: 10 }, { titel: 'Der Rückweg', text: f.nach, ort: e.geschafft ? 'notausgang' : 'funkwarte', bild: 'abstieg', effekt: e.geschafft ? 'wind' : 'herz', dauer: 10 }] }, true); }
+            return; z.end = e; z.travel++; const f = e.arizona; startFilm({ id: 'outro', titel: f.titel, zeilen: [{ titel: f.titel, text: f.text, ort: 'kern', bild: 'kern', video: 'kern-ende-' + (e.geschafft ? f.wahl.finale : 'abbruch'), effekt: e.geschafft ? 'nullpunkt' : 'riss', dauer: 10 }, { titel: 'Der Rückweg', text: f.nach, ort: e.geschafft ? 'notausgang' : 'funkwarte', video: e.geschafft ? 'notausgang-ende' : 'funkwarte-ende', bild: 'abstieg', effekt: e.geschafft ? 'wind' : 'herz', dauer: 10 }] }, true); }
         function result() { el.dataset.cinema = ''; cinema.replaceChildren(); focus.replaceChildren(); closeDrawer(); sound.stop(); const e = z.end, f = e.arizona; welt?.ort(e.geschafft ? 'pannenplatz' : 'funkwarte'); hud.replaceChildren(h('div', { class: 'az2-result' }, tag('EURE GEMEINSAME GESCHICHTE'), h('h1', {}, f.titel), h('div', { class: 'az2-stars' }, '★'.repeat(e.sterne) + '☆'.repeat(3 - e.sterne)), h('p', {}, f.nach), h('div', { class: 'az2-specs' }, time(e.zeit) + ' · ' + e.geloest + '/8 Systeme · ' + e.hinweise + ' Hinweise'), host ? b('Zurück zu Clavis', () => host.fertig(), 'primary') : h('p', { class: 'az2-small' }, 'Du kannst diese Seite schließen.'))); }
         function moment(art) { if (z.seen.has(art) || z.end)
             return; z.seen.add(art); if (prefs.schreck) {
@@ -508,7 +521,8 @@
             else if (d.typ === 'stand') {
                 if (!d.arizona || d.arizona.seq < z.seq)
                     return;
-                const old = a().stage, phase = z.state?.phase, step = a().prolog?.schritt;
+                const old = a().stage, phase = z.state?.phase, step = a().prolog?.schritt, oldChoices = a().wahl || {};
+                const previousGroup = g();
                 z.seq = d.arizona.seq;
                 z.state = d;
                 z.rest = d.restMs;
@@ -528,7 +542,21 @@
                     z.mode = 'welt';
                     z.sig = '';
                 }
+                const group = g();
+                const teamFault = previousGroup && group?.id === previousGroup.id && group.versuche > previousGroup.versuche;
+                if (teamFault) z.feedback = 'Gemeinsame Prüfung fehlgeschlagen. 20 Sekunden Verlust.';
                 render();
+                if (teamFault) {
+                    cue('fehler');
+                    welt?.reaktion(.2, true, { fehler:true });
+                    toast(z.feedback);
+                }
+                if (!a().scene && phase === 'spiel' && !z.end) {
+                    for (const key of ['nika', 'daten']) {
+                        const choice = a().wahl?.[key];
+                        if (choice && choice !== oldChoices[key]) welt?.wahl?.(key, choice);
+                    }
+                }
                 if (z.modal === 'chat' && z.chatSig !== JSON.stringify([z.channel, z.channel === 'team' ? a().chat : mine()?.chat || []]))
                     chat(z.channel);
                 else if (z.modal === 'help')

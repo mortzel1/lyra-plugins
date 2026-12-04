@@ -1,4 +1,4 @@
-# NULLMEILE · Protokoll JANUS — Clavis 2.3
+# NULLMEILE · Protokoll JANUS — Clavis 2.5
 
 Ein Roadtrip durch Arizona endet auf einer ausgeschilderten Umleitung. Metallreste auf der Servicepiste schneiden die Reifenflanke auf. Das Handy findet kein Netz; am Zaun weist ein Schild zur Notrufstelle N9. Erst nachdem du den Rufknopf gedrückt hast, reagiert die örtliche Hausleitung. Nika Voss sieht die Rufleuchte N9, weiß aber noch nichts von eurer Panne. Ihr erzählt selbst, warum ihr Hilfe braucht.
 
@@ -14,9 +14,11 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 
 ## Schauplätze und Kameraführung
 
-Die Bildgestaltung orientiert sich an einem Nachtdreh in Arizona. Abendlicht im Canyon, nasser Asphalt, abgegriffene Geräte und praktische Lampen ziehen sich durch die zwanzig Schauplätze. Die fotorealistischen Kulissen liefern die Oberflächen für den Renderer. Er projiziert nahe Gegenstände und entfernte Wände in unterschiedlichen Tiefen und animiert die beweglichen Teile an ihren jeweiligen Positionen.
+Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
 
-Die Kamera führt dich zu Orten und Geräten. Klicke den Reifen oder den Rufknopf am Gegenstand an. Der Auftakt wechselt zwischen Fahrerperspektive, Umleitung, laufendem Rad, Panne und abgestelltem Van. Innerhalb der Aufnahmen bewegen sich Straße, Rad, Licht und Kamera. Die Einstellungen werden im Spiel berechnet und sind lokal eingebettet.
+Die Druckschleuse verwendet die Full-HD-Aufnahmen und Manometerstellungen der Blender-Spielprobe. Die übrigen Filme wurden aus den 3D-Drehorten von JANUS mit zusätzlicher Kulisse und eigener Lichtregie in 1280 × 720 gerendert. Alle Videos laufen mit 24 Bildern pro Sekunde. Der Player bereitet erreichbare Folgeclips vor und hält das letzte Bild bei einem Wechsel bis zur kurzen Überblendung fest. Die Medien sind lokal im Clavis-Plugin enthalten.
+
+Der Auftakt wechselt zwischen Fahrerperspektive, Umleitung, laufendem Rad, Panne und abgestelltem Van. Klicke den Reifen oder Rufknopf direkt im Bild an. Die Szene blendet in eine Nahaufnahme über.
 Zunächst erscheint genau ein nächster Schritt. Am Gerät siehst du entweder deine Messanzeige oder deine Bedienelemente. Hilfe, Funk, Feldbuch, freigegebene Wege und Umgebungsbeobachtungen werden nur auf Wunsch geöffnet. Ein Bündel paralleler Rätseltafeln verdeckt die Welt nicht mehr.
 
 ## Geräte, die zur Anlage gehören
@@ -43,13 +45,11 @@ Verbindungsabbrüche pausieren den Einsatz. Zurückkehrende Personen behalten ih
 
 ## Klang und Zugänglichkeit
 
-Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreckmomente. Die Kamera bleibt geführt. Es gibt keine automatische Computerstimme. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar; Codes lassen sich alternativ direkt eingeben. WebGL rendert die Bildebenen und separaten Maschinenanimationen. Bei deaktiviertem WebGL nutzt das Spiel eine Browserdarstellung mit reduzierten Grafikeffekten.
+Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreckmomente. Die Kamera bleibt geführt. Es gibt keine automatische Computerstimme. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar; Codes lassen sich alternativ direkt eingeben. Die Wiedergabe verwendet die Videofunktion des Browsers. Reduzierte Bewegung hält die Aufnahmen an einzelnen Bildern an.
 
 ## Lokal ausprobieren
 
-`Nullmeile-Teamprobe-starten.command` starten. Ein Fenster genügt für das Einzelspiel. Über die obere Leiste lassen sich weitere Spielerfenster öffnen, bevor der Roadtrip startet. Die lokale Probe verbindet Fenster desselben Browsers auf diesem Mac. Für mehrere Geräte die echte Einladung direkt aus Clavis verwenden.
-
-`vorschau/Nullmeile-Sichtprobe.html` ist eine separate Darstellungsprüfung mit allen Schauplätzen und auswählbaren Geräteabschnitten. Die Vorführung überspringt dort frühere Spielabschnitte; sie ersetzt keinen vollständigen Durchlauf. Installation und Veröffentlichung stehen in `README.md`.
+Öffne nach dem Entpacken `vorschau/NULLMEILE-Gesamtkarte.html` in einem Browser. Die Ordnerstruktur muss mitkommen, damit die HTML-Datei die Filmaufnahmen laden kann. Für mehrere Fenster im selben Browser das Paket über `python3 vorschau/starten.py` mit einem lokalen Webserver öffnen und die Teamprobe unter `/vorschau/NULLMEILE-Gesamtkarte.html` aufrufen. Das produktive Teamspiel verwendet den Clavis-Transport über Lyra.
 
 ## Code und Prüfung
 
@@ -57,7 +57,8 @@ Klang & Darstellung enthält Lautstärke, Musik, reduzierte Bewegung und Schreck
 - `arizona-logik.js`: deterministische asymmetrische Messaufgaben und Verbundgenerator.
 - `gaeste/arizona.js`: geführter Ablauf, einzelne Messanzeigen und Geräte, Teamfunk, Untertitel und Filmregie.
 - `gaeste/arizona-spiel.css`: neue Oberfläche und Gerätematerialien.
-- `gaeste/arizona-filmwelt.js` setzt die Tiefenprojektion, Kamerafahrten, beweglichen Bildregionen und Weltmarker um.
+- `gaeste/arizona-video.js` lädt einzelne MP4-Clips, betreut den Puffer und verbindet Kamerafahrten, Fehler und Filmzweige mit dem Spiel.
+- `vorschau/videotracking/produktion/` enthält Drehplan, lokale Renderbühne und den Medienexport. Für einen erneuten Render benötigt die Bühne die Modelldateien aus `Clavis-2.4-Nullmeile-3D.zip`.
 - `gaeste/arizona-film-szenen.js` kalibriert die Gerätepunkte und beweglichen Regionen pro Einstellung.
 - `gaeste/arizona-film-bilder.js` enthält die lokalen WebP-Kulissen und zusätzlichen Einstellungen.
 - `gaeste/arizona-klang.js`: lokale Klangkulisse und dreißig Effekte.
