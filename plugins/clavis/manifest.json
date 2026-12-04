@@ -1,7 +1,7 @@
 {
   "kennung": "clavis",
   "name": "Clavis",
-  "version": "2.5.3",
+  "version": "2.5.4",
   "untertitel": "Escape Rooms und lebendige Ermittlungen – allein oder im Team",
   "kategorie": "lernen",
   "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE neu inszeniert: zwanzig Schauplätze mit vorgeladenen 24-fps-Filmclips, reaktiven Geräten und entscheidungsabhängigen Sequenzen. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
@@ -37,6 +37,11 @@
     "Eigene Räume im Editor bauen"
   ],
   "neuerungen": {
+    "2.5.4": [
+      "Neue Partitur für NULLMEILE mit tiefen Trommeln, angeschlagenem Bronze-Klang und einem chorartigen Anschwellen. Die Rhythmik reagiert auf Schauplatz und Spannung.",
+      "Die Umgebung spiegelt sich im Van. Tachonadeln bewegen sich mit der Fahrt. Im Labor streut das Licht an den Leuchten und legt sich über detailliertere Türen, Röhrenmonitore und Maschinen.",
+      "Der Weg zur Rufsäule führt sichtbar durch das Fußgängertor. Die Kamera folgt der entriegelten Stahltür bis zum Treppenabgang. Funkdialoge nennen ihre Quelle und markieren ungeprüfte Kanäle."
+    ],
     "2.5.3": [
       "NULLMEILE hat einen eigenen Soundtrack mit einem wiederkehrenden Klaviermotiv und tiefen Streicherklängen. Die Musik verändert sich beim Abstieg, in der Funkwarte und am Kern.",
       "Wind, Funk und Maschinengeräusche folgen den Ereignissen. Die Musik lässt sich einzeln abschalten.",

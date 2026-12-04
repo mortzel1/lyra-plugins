@@ -404,13 +404,23 @@
             objekt: focus,
             fokusGeraet(cb) { focus(room === 'mast' ? 'funkpult' : 'geraet', cb); },
             ueberblick() { if (!film) { reaction++; motion=false; detail=null; idle(); } },
-            regie(shot, nextShot) {
-                reaction++;
+            async regie(shot, nextShot) {
+                const stamp = ++reaction;
                 motion = false;
                 film = true;
                 decorate();
                 const id = filmKey(shot);
-                const clip = display(clips[id] ? id : waiting(shot.ort), {
+                if (nextShot?.weg) prepare(arrival(nextShot.ort));
+                prepare(filmKey(nextShot));
+                const lead = arrival(shot.ort);
+                if (shot.weg && !reduced && !paused && clips[lead] && clips[lead].file !== clips[waiting(shot.ort)]?.file) {
+                    prepare(id);
+                    const entrance = await display(lead, { restart:true });
+                    if (stamp !== reaction || dead) return null;
+                    await new Promise(resolve => waitForEnd(entrance, resolve));
+                    if (stamp !== reaction || dead) return null;
+                }
+                return display(clips[id] ? id : waiting(shot.ort), {
                     loop: !clips[id], restart: true
                 }).then(slot => {
                     // A long caption may outlast a short action shot.
@@ -426,8 +436,6 @@
                     }
                     return slot;
                 });
-                prepare(filmKey(nextShot));
-                return clip;
             },
             regieEnde() { reaction++; film = false; motion = false; },
             wahl(key, value) {

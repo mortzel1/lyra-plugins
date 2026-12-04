@@ -1,12 +1,12 @@
 # NULLMEILE · Protokoll JANUS — Clavis 2.5
 
-Ein Roadtrip durch Arizona endet auf einer ausgeschilderten Umleitung. Metallreste auf der Servicepiste schneiden die Reifenflanke auf. Das Handy findet kein Netz; am Zaun weist ein Schild zur Notrufstelle N9. Erst nachdem du den Rufknopf gedrückt hast, reagiert die örtliche Hausleitung. Nika Voss sieht die Rufleuchte N9, weiß aber noch nichts von eurer Panne. Ihr erzählt selbst, warum ihr Hilfe braucht.
+Hochwasser hat die Brücke unterspült. Die ausgeschilderte Umleitung führt über Service Road 9. Nach der Panne findet das Handy in der Schlucht kein Netz. Vom Van geht ihr durch ein offenes Fußgängertor zur Rufsäule am Funkhaus. Der Rufknopf schließt eine Kupferleitung zur Station. Nika Voss meldet sich, weil die Rufleuchte N9 angesprungen ist, und erfährt von euch, was passiert ist.
 
-Die Hausleitung erreicht keine Rettungsstelle. Nika sitzt im Quarantänetrakt einer Forschungsstation fest. Der Außensender ist mit einem gestörten Versuchsnetz gekoppelt. Euer Weg führt durch die Anlage, um unabhängige Messungen abzugleichen, die echte Nika von reproduzierten Signalen zu unterscheiden und die Außenleitung wieder freizugeben.
+Ihr versucht zuerst, von draußen über den Satellitensender Hilfe zu rufen. Die Anlage blockiert den Notruf. Nika sitzt im Quarantänetrakt fest und entriegelt euch die Stahltür zum Abstieg. Über Treppe, Lastenlift und Druckschleuse erreicht ihr den Trennschalter. Auf dem Weg zeigen die Originalbänder, weshalb auch eine vertraute Stimme aus der Anlage überprüft werden muss.
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.3** aktualisieren. Die Lyra-Fassung enthält 94 animierte Aufnahmen bei 24 Bildern pro Sekunde.
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.4** aktualisieren. Die Lyra-Fassung enthält 94 animierte Aufnahmen. Achtzehn davon sind mit 1152 × 648 Pixeln kodiert.
 
 ## Allein oder gemeinsam beginnen
 
@@ -20,7 +20,7 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 
 Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
 
-Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Die Außen- und Laboraufnahmen verwenden detailliertere Oberflächen für Beton, Fels, Asphalt und Stahl. Bodengitter, Wartungsschilder und Gebrauchsspuren geben der Anlage Maßstab. Am Funkhaus sind die Zuleitung, Scharniere und Abflüsse ausmodelliert. Im Pumpensteg laufen die Rohre in eigens modellierte Pumpen ein. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest.
+Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Im Van spiegeln sich Canyon und Straße. Die Instrumente reagieren auf die Fahrt. Tore, Türen und Geräte sind räumlich ausmodelliert. Unter Tage streut das Licht an den Leuchten. Die Kamera stellt bei Nahaufnahmen auf das Gerät scharf. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde.
 
 Der Auftakt wechselt zwischen Fahrerperspektive, Umleitung, laufendem Rad, Panne und abgestelltem Van. Klicke den Reifen oder Rufknopf direkt im Bild an. Die Szene blendet in eine Nahaufnahme über.
 Zunächst erscheint genau ein nächster Schritt. Am Gerät siehst du entweder deine Messanzeige oder deine Bedienelemente. Hilfe, Funk, Feldbuch, freigegebene Wege und Umgebungsbeobachtungen werden nur auf Wunsch geöffnet. Ein Bündel paralleler Rätseltafeln verdeckt die Welt nicht mehr.
@@ -39,7 +39,7 @@ Die Eingaben haben sichtbare Rückmeldungen. Handrad und Drehregler drehen sich,
 
 ## Zwischensequenzen und Entscheidungen
 
-Nach den gemeinsamen Systemfreigaben stoppt das Gameplay für inszenierte Zwischensequenzen. Geräte und Aufgabenoberfläche treten zurück; die Kamera zeigt die neue Situation. Die gemeinsame Spielzeit pausiert bis alle Personen die Szene gesehen oder übersprungen haben. Anhalten, nächste Einstellung, Überspringen und Wiederholen bleiben möglich. Die Filmtexte stehen im Feldbuch.
+Nach einer Freigabe zeigt die Kamera, wie ihr den nächsten Schauplatz erreicht. Bei wichtigen Ortswechseln nennt die Einblendung den Weg oder die Verbindung. Nach der Szene setzt das Spiel am zuletzt gezeigten Ort fort. Die Spielzeit pausiert, bis alle die Szene gesehen oder übersprungen haben. Anhalten, nächste Einstellung, Überspringen und Wiederholen bleiben möglich. Dialoge und Funkquellen stehen auch im Feldbuch.
 
 Die Wahl über Nikas Transfer folgt nach dem Quellenvergleich. In der abgeschirmten Warte entscheidet ihr über die Beweiskopie. Am Kern braucht das Team Einstimmigkeit über das Trennverfahren. Rettung, Beweise und Verfahren verändern den Schluss. Auch ein abgebrochener oder zu langsamer Einsatz besitzt ein Ende.
 
@@ -49,7 +49,7 @@ Verbindungsabbrüche pausieren den Einsatz. Zurückkehrende Personen behalten ih
 
 ## Klang und Zugänglichkeit
 
-Ein Klaviermotiv mit tiefen Streicherklängen begleitet den Roadtrip. Beim Abstieg wechselt die Harmonie. Die Funkwarte lässt der Musik mehr Zeit, und der Kern übernimmt dieselbe Melodie mit einem unruhigeren Bass. Funk, Motor, Schritte und andere Geräusche setzen bei einzelnen Ereignissen ein. Über **Klang & Darstellung** regelst du die Lautstärke oder schaltest nur die Musik ab.
+Ein Bronzemotiv, tiefe Trommeln und chorartige Klänge begleiten die Fahrt. Die Funkwarte nimmt den Rhythmus zurück. Im Kern werden die Schläge dichter und die Harmonien gespannter. Zischende Leitungen, Wasser, Metall und ferne Schritte haben im Spiel eigene Orte. Ferne Schreie folgen der Einstellung für Schreckmomente. Über **Klang & Darstellung** regelst du Lautstärke, Musik und Schreckmomente.
 
 Die Kamera folgt einer festen Regie. Untertitel und Messwerte liefern alle wichtigen Informationen ohne Ton. Die Geräte sind per Tastatur bedienbar. Codes lassen sich alternativ direkt eingeben. Reduzierte Bewegung hält die Aufnahmen an einzelnen Bildern an.
 
@@ -67,6 +67,6 @@ Die Kamera folgt einer festen Regie. Untertitel und Messwerte liefern alle wicht
 - `vorschau/videotracking/produktion/` enthält Drehplan, lokale Renderbühne und den Medienexport. Für einen erneuten Render benötigt die Bühne die Modelldateien aus `Clavis-2.4-Nullmeile-3D.zip`.
 - `gaeste/arizona-film-szenen.js` kalibriert die Gerätepunkte und beweglichen Regionen pro Einstellung.
 - `gaeste/arizona-film-bilder.js` enthält die lokalen WebP-Kulissen und zusätzlichen Einstellungen.
-- `gaeste/arizona-klang.js`: örtlich wechselnde Partitur, Klavier- und Streicherstimmen, dreißig ereignisgebundene Geräusche.
+- `gaeste/arizona-klang.js`: Partitur mit wechselnder Rhythmik, hallende Bronze- und Trommelklänge und Raumgeräusche.
 
 Die automatisierten Prüfungen umfassen vollständige Abläufe, Gerätebedienung mit einer, zwei, drei, fünf und acht Perspektiven, geordneten Notruf, private Zustellung, Wiederverbindung, Ersatz, gemeinsame Szenen, Entscheidungen und Enden. Separate Modelltests spielen weitere Teamgrößen und alle Schwierigkeiten durch. Die realen Browserbeobachtungen und die verbleibenden Grenzen sind in `tests/NULLMEILE-Sichtpruefung.md` festgehalten.

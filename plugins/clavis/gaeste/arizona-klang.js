@@ -4,53 +4,46 @@ Clavis.ArizonaKlang = function () {
     const K = Clavis.klang;
     let ctx, bus, master, musicBus, scoreFilter, ort = 'strasse', an = false, gewollt = false,
         musik = true, laut = .6, duck = false, spannung = 0, takt = null, schritt = 0;
-    let nextBar = 0, bar = 0, arrangement = 'road', strings;
+    let nextBar = 0, bar = 0, arrangement = 'road', bowWave, vowelWave;
+    let nextAmbient = 0, ambientIndex = 0;
     const outside = ['umleitung','strasse','pannenplatz','zugang','mast'];
-    const themes = {
+    const ambience = {
+        umleitung:['wind','kies'], strasse:['wind','wind'], pannenplatz:['wind','kies'],
+        zugang:['wind','metalllast'], mast:['relais','wind'], treppe:['klopfen','schritt'],
+        lift:['metalllast','relais'], schleuse:['tropfen','zischen'], wartung:['zischen','tropfen'],
+        gang:['schritt','klopfen'], depot:['metalllast','tropfen'], archiv:['relais','schritt'],
+        kuehlung:['zischen','tropfen'], turbine:['metalllast','strom'], pumpensteg:['tropfen','zischen'],
+        quarantaene:['klopfen','zischen'], beobachtung:['relais','schritt'],
+        funkwarte:['relais','tropfen'], kern:['metalllast','zischen'], notausgang:['wind','tropfen']
+    };
+    // D Phrygian. The small second and the open fifth are the recurring signal.
+    // Cue positions are in pulses. Each cycle can change weight without resetting the audio clock.
+    const cues = {
         road: {
-            beat: .94, bass: [40,36,43,35], inner: [55,55,57,54],
-            melody: [
-                [[0,64,.18],[1,67,.16],[2.5,71,.21]],
-                [[.5,66,.15],[2,64,.19],[3,62,.13]],
-                [[0,59,.16],[1.5,62,.16],[2.5,67,.19]],
-                [[.5,66,.16],[2,63,.15],[3.25,59,.12]]
-            ]
+            pulse: .56, count: 7, root: [38,38,39,33], voices: [57,51,58,50],
+            strikes: [0,5], drive: .68,
+            calls: [[[.56,50],[3.5,51],[5.5,45]],[],[[1,46],[4,45]],[[.25,39],[3.25,50]]]
         },
         threshold: {
-            beat: .84, bass: [40,41,36,35], inner: [59,60,55,57],
-            melody: [
-                [[0,64,.17],[1,67,.14],[2.5,71,.17]],
-                [[0,65,.14],[2,60,.13]],
-                [[.75,67,.16],[2.75,64,.19]],
-                [[0,66,.15],[2,63,.14],[3.5,59,.15]]
-            ]
+            pulse: .49, count: 7, root: [38,39,36,37], voices: [57,51,55,52],
+            strikes: [0,3,5], drive: .83,
+            calls: [[[.5,50],[2.5,51],[5,45]],[[4,46]],[[1,48],[3,45]],[[.25,52],[4.5,49]]]
         },
         facility: {
-            beat: .88, bass: [40,36,45,35], inner: [55,59,60,57],
-            melody: [
-                [[0,64,.17],[1,67,.15],[2.5,71,.20]],
-                [[1,72,.17],[2.5,67,.15]],
-                [[0,69,.17],[1.5,64,.17],[3,60,.14]],
-                [[0,66,.16],[2,62,.16],[3,63,.12]]
-            ]
+            pulse: .48, count: 7, root: [38,38,34,37], voices: [57,51,53,52],
+            strikes: [0,3,5,6.45], drive: .93,
+            calls: [[[0,50],[2.5,51],[5.5,45]],[[.5,50],[4,57]],[[1,46],[2.5,45],[5,41]],[[.25,49],[3.25,50]]]
         },
         refuge: {
-            beat: 1.06, bass: [36,43,45,40], inner: [55,59,60,55],
-            melody: [
-                [[0,60,.18],[1.5,64,.16],[2.5,67,.17]],
-                [[0,71,.15],[2,67,.14]],
-                [[.5,69,.16],[2.5,64,.16]],
-                [[0,64,.15],[1.5,67,.13],[3,59,.12]]
-            ]
+            pulse: .68, count: 8, root: [38,38,34,38], voices: [57,57,53,50],
+            strikes: [0], drive: .32,
+            calls: [[[1,50]],[],[[2,45]],[[4,50]]]
         },
         core: {
-            beat: .74, bass: [40,46,41,35], inner: [55,64,60,57],
-            melody: [
-                [[0,64,.18],[1,67,.16],[2.5,71,.18]],
-                [[.5,70,.15],[2,64,.17]],
-                [[0,65,.16],[1.5,60,.15],[3,65,.14]],
-                [[0,66,.16],[2,63,.15],[3,59,.13]]
-            ]
+            pulse: .39, count: 8, root: [38,44,39,37], voices: [51,50,58,52],
+            strikes: [0,1.5,3,4.35,6,7.2], drive: 1.07,
+            calls: [[[0,50],[1.5,51],[4.5,45],[6,44]],[[.5,44],[3,50],[6,51]],
+                [[0,51],[3,46],[6,45]],[[.5,49],[2.5,52],[5.5,50],[7,51]]]
         }
     };
     const nodes = new Set(), timers = new Set(), own = n => (nodes.add(n), n);
@@ -78,36 +71,41 @@ Clavis.ArizonaKlang = function () {
 
     const hz = key => 440 * 2 ** ((key - 69) / 12);
 
-    function piano(key, amp, at) {
-        const fundamental = hz(key);
-        // A soft felt strike. The upper partials fall away before the string body.
-        const partials = [[1, .59, 2.16], [1.0022, .28, 1.93], [2.002, .22, 1.13],
-            [3.01, .077, .57], [4.027, .048, .32], [6.11, .018, .15]];
-        partials.forEach(([ratio, level, length], i) => {
-            const duration = length * (1.1 - (key - 57) * .014);
-            const { g, t } = env(duration, amp * level, i === 1 ? .13 : -.19, at - ctx.currentTime, musicBus, .016);
-            const voice = own(ctx.createOscillator());
-            voice.frequency.value = fundamental * ratio;
-            voice.connect(g);
-            voice.start(t);
-            voice.stop(t + duration + .03);
-            voice.onended = () => { voice.disconnect(); nodes.delete(voice); };
-        });
+    function playVoice({ frequency, gain, time, length, wave, end }) {
+        const voice = own(ctx.createOscillator());
+        if (wave) voice.setPeriodicWave(wave);
+        voice.frequency.setValueAtTime(frequency, time);
+        if (end) voice.frequency.exponentialRampToValueAtTime(end, time + length * .65);
+        voice.connect(gain);
+        voice.start(time);
+        voice.stop(time + length + .04);
+        voice.onended = () => { voice.disconnect(); nodes.delete(voice); };
     }
 
-    function bow(key, amp, at, length, pan) {
-        const { g, t } = env(length, amp, pan, at - ctx.currentTime, musicBus, .68, .74);
-        const voice = own(ctx.createOscillator());
+    function resonance(key, level, at, side) {
+        const fundamental = hz(key);
+        // Struck bronze: inharmonic modes decay independently and are quieter than the low drum.
+        for (const [ratio, weight, duration] of [[1,.70,2.4],[1.493,.19,1.53],[2.731,.14,.87],
+            [3.877,.035,.46],[6.083,.026,.29]]) {
+            const { g, t } = env(duration, level * weight, side, at - ctx.currentTime, musicBus, .019);
+            playVoice({ frequency: fundamental * ratio, gain: g, time: t, length: duration });
+        }
+    }
+
+    function swell(key, level, at, length, pan, wave, detune) {
+        const attack = length * .35;
+        const { g, t } = env(length, level, pan, at - ctx.currentTime, musicBus, attack, .78);
         const f = hz(key);
-        if (strings) voice.setPeriodicWave(strings);
-        else voice.type = 'triangle';
-        voice.frequency.setValueAtTime(f * .998, t);
-        voice.frequency.linearRampToValueAtTime(f * 1.003, t + length * .53);
-        voice.frequency.linearRampToValueAtTime(f, t + length * .8);
-        voice.connect(g);
-        voice.start(t);
-        voice.stop(t + length + .04);
-        voice.onended = () => { voice.disconnect(); nodes.delete(voice); };
+        playVoice({ frequency: f * detune, gain: g, time: t, length, wave, end: f });
+    }
+
+    function drum(at, level, pan) {
+        // The skin modes drop out first. The body of the drum stays in the low register.
+        for (const [pitch, end, weight, duration] of [[97,49,.68,.54],[157,83,.26,.23],[255,144,.13,.105]]) {
+            const { g, t } = env(duration, level * weight, pan, at - ctx.currentTime, musicBus, .011,
+                pitch < 100 ? .29 : null);
+            playVoice({ frequency: pitch, end, gain: g, time: t, length: duration });
+        }
     }
 
     function locate() {
@@ -120,19 +118,48 @@ Clavis.ArizonaKlang = function () {
     function scheduleScore() {
         if (!ok() || !musik || nextBar > ctx.currentTime + .28) return;
         const at = Math.max(nextBar, ctx.currentTime + .035);
-        const theme = themes[arrangement];
-        const i = bar++ % theme.melody.length;
-        const duration = theme.beat * 4;
+        const score = cues[arrangement];
+        const i = bar++ % score.root.length;
+        const duration = score.pulse * score.count;
+        const force = score.drive * (1 + spannung * .26);
         nextBar = at + duration;
-        bow(theme.bass[i], .097, at, duration + .56, -.21);
-        bow(theme.inner[i], arrangement === 'core' ? .062 : .041, at + .24, duration + .41, .32);
-        for (const [beat, key, amp] of theme.melody[i]) piano(key, amp, at + beat * theme.beat);
-        if (arrangement === 'core' || (spannung > .55 && arrangement !== 'refuge')) {
-            const low = theme.bass[i] + 12;
-            piano(low, .092, at + 1.5 * theme.beat);
-            piano(low, .073, at + 3.5 * theme.beat);
+
+        const root = score.root[i];
+        swell(root, .139 * force, at, duration + .47, -.16, bowWave, .984);
+        swell(root + 12, .047 * force, at + score.pulse * .7, duration, .28, bowWave, 1.009);
+        swell(score.voices[i], .097 * force, at + score.pulse * 1.4, duration * .88, -.34, vowelWave, 1.007);
+        swell(score.voices[i] + 12, .024 * force, at + score.pulse * 2.7, duration * .81, .39, vowelWave, .991);
+
+        score.strikes.forEach((beat, n) => {
+            const power = n === 0 ? .191 : n % 2 ? .113 : .143;
+            drum(at + beat * score.pulse, power * force, n % 2 ? .19 : -.12);
+        });
+        for (const [beat, key] of score.calls[i]) {
+            resonance(key, .116 * force, at + score.pulse * beat, beat < 3 ? -.38 : .34);
+        }
+        if (spannung > .55 && !['road','refuge'].includes(arrangement)) {
+            drum(at + score.pulse * (score.count - .32), .112 * force, .06);
         }
     }
+
+    function scoreAccent(art) {
+        if (!musik || !musicBus) return;
+        const time = ctx.currentTime + .025;
+        if (art === 'gong') {
+            resonance(38, .13, time + .18, -.35);
+            swell(51, .074, time + .18, 3.6, .22, vowelWave, 1.041);
+        } else if (art === 'riss' || art === 'nullpunkt') {
+            drum(time, .19, -.19);
+            swell(44, .103, time + .18, 3.2, .30, bowWave, 1.066);
+            swell(51, .094, time + .77, 3.6, -.35, vowelWave, .967);
+            resonance(50, .097, time + 1.36, .34);
+        } else if (art === 'anker') {
+            resonance(45, .083, time, -.24);
+            swell(50, .06, time + .20, 2.8, .26, vowelWave, .988);
+        }
+    }
+
+
     function tone(f, d = .5, a = .04, pan = 0, to = null, delay = 0, type = 'sine') {
         if (!ok())
             return;
@@ -146,24 +173,60 @@ Clavis.ArizonaKlang = function () {
         o.stop(t + d + .1);
         o.onended = () => { o.disconnect(); nodes.delete(o); };
     }
-    function noise(d = 1, a = .05, f = 600, pan = 0, type = 'bandpass', delay = 0) {
+    function noise(d = 1, a = .05, f = 600, pan = 0, type = 'bandpass', delay = 0, end = null) {
         if (!ok())
             return;
         const { g, t } = env(d, a, pan, delay), s = own(K.intern.rauschQuelle()), filter = own(ctx.createBiquadFilter());
         filter.type = type;
-        filter.frequency.value = f;
+        filter.frequency.setValueAtTime(f,t);
+        if (end) filter.frequency.exponentialRampToValueAtTime(end,t + d);
         filter.Q.value = .8;
         s.connect(filter).connect(g);
         s.start(t);
         s.stop(t + d + .1);
         s.onended = () => { s.disconnect(); filter.disconnect(); nodes.delete(s); nodes.delete(filter); };
     }
+    function farCry() {
+        const f = 414, length = 1.08;
+        // A brief vocal gesture heard through two turns in the passage.
+        const modes = [[1,.039],[2,.014],[3,.005],[4,.002]];
+        for (const [mode, amplitude] of modes) {
+            const { g, t } = env(length, amplitude, -.64, .07, bus, .22, .61);
+            const o = own(ctx.createOscillator());
+            o.frequency.setValueAtTime(f * .86 * mode,t);
+            o.frequency.exponentialRampToValueAtTime(f * 1.23 * mode,t + .21);
+            o.frequency.exponentialRampToValueAtTime(f * 1.11 * mode,t + .55);
+            o.frequency.exponentialRampToValueAtTime(f * .73 * mode,t + length);
+            o.connect(g);
+            o.start(t);
+            o.stop(t + length + .04);
+            o.onended = () => { o.disconnect(); nodes.delete(o); };
+        }
+        noise(.87,.026,1470,-.58,'bandpass',.12,815);
+        noise(.36,.009,880,.33,'bandpass',.56,497);
+    }
     function cue(art) {
         if (!ok())
             return;
+        scoreAccent(art);
         if (art === 'wind' || art === 'sand') {
             noise(2.5, .034, 430, -.5, 'lowpass');
             noise(1.7, .009, 1500, .6, 'bandpass', .4);
+        }
+        else if (art === 'zischen') {
+            noise(.14,.060,2950,.48,'highpass');
+            noise(1.52,.083,2780,.53,'bandpass',.08,1090);
+            noise(1.20,.043,1180,.41,'bandpass',.18,515);
+            tone(525,.36,.017,.50,337,.11);
+        }
+        else if (art === 'ferner_schrei') farCry();
+        else if (art === 'metalllast') {
+            [52,94,186,262].forEach((f,i)=>tone(f,1.24-i*.17,.042/(i+1),.43,f*.944,.025*i));
+            noise(.62,.061,880,.40,'bandpass',0,283);
+            noise(.15,.040,1800,-.33,'lowpass',.64);
+        }
+        else if (art === 'tropfen') {
+            [.09,.52,.86].forEach((time,i)=>tone(671-i*53,.14,.026-i*.004,i%2?-.25:.46,254-i*20,time));
         }
         else if(art==='gong'){[392,784.4,1178].forEach((f,i)=>tone(f,2.4,.045/(i+1),-.25,f*.998));noise(.045,.03,2200,-.25,'highpass');}
         else if(art==='kies'){noise(.4,.045,1800,.3,'highpass');noise(.25,.025,650,-.2);}
@@ -321,8 +384,12 @@ Clavis.ArizonaKlang = function () {
         scoreFilter.frequency.value = scoreBrightness();
         scoreFilter.Q.value = .35;
         musicBus.connect(scoreFilter).connect(bus);
-        strings = ctx.createPeriodicWave?.(new Float32Array(10), Float32Array.of(0, .82, .44, .26, .12, .09, .04, .052, .022, .025));
+        bowWave = makeWave([.74,.61,.29,.26,.18,.085,.062,.032,.018,.011]);
+        vowelWave = makeWave([.29,.82,.39,.11,.08,.28,.18,.042,.016]);
+        connectScoreSpace();
         schritt = 0;
+        nextAmbient = ctx.currentTime + 11;
+        ambientIndex = 0;
         nextBar = ctx.currentTime + .05;
         scheduleScore();
         takt = setInterval(() => {
@@ -330,14 +397,49 @@ Clavis.ArizonaKlang = function () {
                 return;
             scheduleScore();
             schritt++;
-            if (schritt % 311 === 0 && ['gang', 'archiv', 'beobachtung'].includes(ort))
-                cue('klopfen');
+            if (ctx.currentTime >= nextAmbient) {
+                const events = ambience[ort] || [];
+                const event = events[ambientIndex++ % events.length];
+                if (event) cue(event);
+                nextAmbient = ctx.currentTime + 17 + (ambientIndex * 13 + ort.length * 3) % 14;
+            }
         }, 125);
     }
+    function makeWave(harmonics) {
+        return ctx.createPeriodicWave?.(new Float32Array(harmonics.length + 1), Float32Array.of(0, ...harmonics));
+    }
+
+    function connectScoreSpace() {
+        if (!ctx.createConvolver) return;
+        const reverb = own(ctx.createConvolver());
+        const mix = own(ctx.createGain());
+        const rate = ctx.sampleRate, seconds = 1.72;
+        const impulse = ctx.createBuffer(2, Math.floor(rate * seconds), rate);
+        let seed = 8103;
+        for (let channel = 0; channel < 2; channel++) {
+            const samples = impulse.getChannelData(channel);
+            let rounded = 0;
+            for (let i = Math.floor(rate * .018); i < samples.length; i++) {
+                seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+                rounded = rounded * .67 + ((seed >>> 0) / 2147483648 - 1) * .33;
+                const t = i / rate;
+                const shape = Math.min(1, t * 9) * Math.exp(-t * 5.3);
+                samples[i] = rounded * shape;
+            }
+        }
+        reverb.buffer = impulse;
+        mix.gain.value = .38;
+        scoreFilter.connect(reverb).connect(mix).connect(bus);
+    }
+
     function scoreBrightness() {
-        return {road:4100, threshold:2900, facility:3200, refuge:2700, core:3900}[arrangement];
+        return {road:2150, threshold:2660, facility:3100, refuge:1710, core:3850}[arrangement];
     }
     function move(o) {
+        if (o !== ort && ctx) {
+            nextAmbient = ctx.currentTime + 9 + o.length % 8;
+            ambientIndex = 0;
+        }
         ort = o;
         const next = locate();
         if (next === arrangement) return;

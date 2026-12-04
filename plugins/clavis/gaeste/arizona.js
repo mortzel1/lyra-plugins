@@ -4,7 +4,7 @@
     const h = (t, a, ...c) => Clavis.el(t, a, ...c.flat(Infinity)), SY = { KREIS: '◯', DREIECK: '△', WELLE: '≈', STERN: '✦', RAUTE: '◇', KREUZ: '+' };
     const time = ms => { const s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
     const GOALS = ['Schaltet den Satellitensender gemeinsam frei.', 'Gleicht den Druck ab und öffnet die Schleuse.', 'Gebt einen sicheren Weg über den Sensorsteg frei.', 'Rekonstruiert den Auslöser des Stationsalarms.', 'Bringt die Turbine im Gegenstrom zum Laufen.', 'Haltet die vier Ankerimpulse gemeinsam stabil.', 'Bestimmt die einzige echte Leitung zu Nika.', 'Bestätigt den gemeinsamen Prüfkreis am Kern.'];
-    const OPENING = { reifen: ['Was hat den Van gestoppt?', 'Sieh dir den rechten Vorderreifen an.', 'Reifen untersuchen'], telefon: ['Ihr braucht Hilfe.', 'Prüfe, ob ihr jemanden anrufen könnt.', 'Handy prüfen'], weg: ['Eine markierte Notrufstelle.', 'Das Schild zeigt zu N9 hinter dem Zaun.', 'Zur Rufsäule gehen'], ruf: ['Stellt selbst die Verbindung her.', 'Der Rufknopf schließt nur die örtliche Hausleitung.', 'Rufknopf drücken'], antwort: ['Jemand hat auf euren Ruf reagiert.', 'Erzählt der Person an der Hausleitung, warum ihr Hilfe braucht.', 'Von der Panne erzählen'] };
+    const OPENING = { reifen: ['Was hat den Van gestoppt?', 'Sieh dir den rechten Vorderreifen an.', 'Reifen untersuchen'], telefon: ['Ihr braucht Hilfe.', 'Prüfe, ob ihr jemanden anrufen könnt.', 'Handy prüfen'], weg: ['Zu Fuß zur Notrufstelle', 'Folgt der Straße bis zum offenen Fußgängertor. Die Rufsäule hängt draußen am Funkhaus.', 'Zur Rufsäule gehen'], ruf: ['Stellt selbst die Verbindung her.', 'Der Rufknopf schließt nur die örtliche Hausleitung.', 'Rufknopf drücken'], antwort: ['Jemand hat auf euren Ruf reagiert.', 'Erzählt der Person an der Hausleitung, warum ihr Hilfe braucht.', 'Von der Panne erzählen'] };
     function erstellen(root, { senden, ich, host = null }) {
         const el = h('section', { class: 'az-spiel az2', 'aria-label': 'NULLMEILE – Protokoll JANUS' }), world = h('div', { class: 'az2-world' }), hud = h('div', { class: 'az2-hud' }), focus = h('div', { class: 'az2-focus' }), overlay = h('div', { class: 'az2-overlay' }), cinema = h('div', { class: 'az2-cinema' }), notice = h('div', { class: 'az2-notice', role: 'status' });
         el.append(world, hud, focus, overlay, cinema, notice);
@@ -88,7 +88,8 @@
                 return h('div', { class: 'az2-goal' }, tag('NÄCHSTER SCHRITT'), h('h2', {}, x[0]), h('p', {}, x[1]), b(x[2], () => opening(step), 'primary', { 'data-action': step }));
             }
             const stage = Math.min(a().stage, 7), op = z.room.aufgaben[stage], own = g()?.abgegeben.includes(ich.id), at = z.ort === op.ort;
-            return h('div', { class: 'az2-goal' }, tag('AUFTRAG ' + (stage + 1) + ' / 8'), h('h2', {}, GOALS[stage]), h('p', {}, own ? 'Dein Beitrag ist bestätigt. ' + g().abgegeben.length + '/' + g().ids.length + ' Bedienplätze liegen vor.' : at ? 'Ein gemeinsames System. Beginne mit deiner eigenen Messanzeige.' : 'Der Weg führt nach ' + z.room.orte[op.ort].name + '.'), b(spectator() ? 'Zuschauerplatz' : at ? 'Messgerät ablesen' : 'Weiter zu ' + z.room.orte[op.ort].name, () => at ? openInstrument() : travel(op.ort, openInstrument), 'primary', { disabled: spectator() }));
+            return h('div', { class: 'az2-goal' }, tag('AUFTRAG ' + (stage + 1) + ' / 8'), h('h2', {}, GOALS[stage]), h('p', {}, own ? 'Dein Beitrag ist bestätigt. ' + g().abgegeben.length + '/' + g().ids.length + ' Bedienplätze liegen vor.' : at ? 'Ein gemeinsames System. Beginne mit deiner eigenen Messanzeige.' : 'Als Nächstes erreicht ihr „' + z.room.orte[op.ort].name + '“.'),
+                b(spectator() ? 'Zuschauerplatz' : at ? 'Messgerät ablesen' : 'Weg folgen', () => at ? openInstrument() : travel(op.ort, openInstrument), 'primary', { disabled: spectator() }));
         }
         async function opening(step) {
             if (z.busy || z.scene)
@@ -105,11 +106,19 @@
                 toast('Die Flanke ist gerissen. Das Dichtmittel reicht hier nicht.');
             else if (step === 'telefon')
                 toast('Kein Netz. Das Schild am Zaun zeigt zur Rufsäule N9.');
-            else if (step === 'weg')
-                welt?.objekt?.('ruf'); render(true); };
+            else if (step === 'weg') {
+                welt?.objekt?.('ruf');
+                toast('Ihr seid durch das Fußgängertor gegangen. Die Rufsäule hängt außen neben der Stahltür.');
+            }
+            render(true); };
             if (step === 'weg' && welt?.verfuegbar) {
                 cue('schritte');
-                welt.wechseln('zugang', () => { welt.wechseln('mast', perform); });
+                toast('Vom Van zu Fuß am Straßenrand entlang.');
+                welt.wechseln('zugang', () => {
+                    if (z.dead) return;
+                    cue('kies');
+                    welt.wechseln('mast', perform);
+                });
             }
             else if (step === 'reifen' || step === 'telefon') {
                 cue(step === 'reifen' ? 'kies' : 'klick');
@@ -433,7 +442,7 @@
             closeDrawer();
             render(true);
         } }, 'quiet')) : h('p', {}, 'Ein neuer Gast kann diesen Platz übernehmen.'))) : h('p', {}, 'Alle Perspektiven sind verbunden.')), 'manage'); }
-        function startFilm(scene, outro = false) { z.travel++; z.busy=false; hud.classList.remove('az2-busy'); z.scene = { ...scene, outro }; z.replay = false; z.ack = false; z.shot = 0; z.filmPaused = false; z.mode = 'welt'; focus.replaceChildren(); closeDrawer(); el.dataset.cinema = 'an'; showMarker(); drawShot(); }
+        function startFilm(scene, outro = false) { z.travel++; z.busy=false; hud.classList.remove('az2-busy'); notice.classList.remove('show'); notice.textContent = ''; z.scene = { ...scene, outro }; z.replay = false; z.ack = false; z.shot = 0; z.filmPaused = false; z.mode = 'welt'; focus.replaceChildren(); closeDrawer(); el.dataset.cinema = 'an'; showMarker(); drawShot(); }
         function drawShot() {
             const scene = z.scene;
             if (!scene)
@@ -446,7 +455,8 @@
             const filmReady = welt?.regie(shot, scene.zeilen[z.shot + 1]);
             welt?.pause(false);
             z.filmPaused = false;
-            shotLeft = (shot.dauer || 5) * 1000;
+            const spokenLength = (shot.stimmen || []).reduce((total, line) => total + line.text.length, shot.text?.length || 0);
+            shotLeft = Math.max((shot.dauer || 5) * 1000, 1000 + spokenLength * 48);
             shotStart = null;
             let canPlay = false;
             const next = () => { if (token !== z.filmToken)
@@ -466,13 +476,29 @@
                     filmTimer = later(shotLeft, next);
                 }
             } }, 'quiet', { 'aria-label': 'Film anhalten oder fortsetzen' });
-            cinema.replaceChildren(h('section', { class: 'az2-film', role: 'dialog', 'aria-modal': 'true', 'aria-label': scene.titel }, h('div', { class: 'az2-film-top' }, tag(scene.titel), h('div', {}, pauseButton, b('Szene überspringen', ackFilm, 'quiet'))), shot.text ? h('p', { class: 'az2-subtitle', 'aria-live': 'polite' }, shot.text) : null, shot.bild === 'titel' ? h('h1', { class: 'az2-title-card' }, 'NULLMEILE') : null, h('div', { class: 'az2-film-bottom' }, h('div', { class: 'az2-shot-track' }, scene.zeilen.map((_, i) => h('i', { class: i <= z.shot ? 'on' : '' }))), b('Nächste Einstellung →', next, 'quiet'))));
+            const location = z.room?.orte[shot.ort]?.name;
+            const source = line => line.sprecher ? h('span', { class: 'az2-line-source' }, line.sprecher + ' ',
+                line.kanal ? h('span', { class: 'az2-line-channel' }, line.kanal) : null) : null;
+            cinema.replaceChildren(h('section', { class: 'az2-film', role: 'dialog', 'aria-modal': 'true', 'aria-label': scene.titel },
+                h('div', { class: 'az2-film-top' }, h('div', { class: 'az2-film-location' }, tag(scene.titel),
+                    shot.weg || location ? h('small', {}, shot.weg || location) : null),
+                    h('div', {}, pauseButton, b('Szene überspringen', ackFilm, 'quiet'))),
+                shot.text ? h('div', { class: 'az2-subtitle', 'aria-live': 'polite' }, source(shot), shot.text,
+                    (shot.stimmen || []).map(line => h('div', { class: 'az2-dialogue' }, source(line), line.text))) : null,
+                shot.bild === 'titel' ? h('h1', { class: 'az2-title-card' }, 'NULLMEILE') : null,
+                h('div', { class: 'az2-film-bottom' }, h('div', { class: 'az2-shot-track' },
+                    scene.zeilen.map((_, i) => h('i', { class: i <= z.shot ? 'on' : '' }))), b('Nächste Einstellung →', next, 'quiet'))));
             const beginShot = () => {
                 if (token !== z.filmToken || z.dead) return;
                 canPlay = true;
+                sound.ort(shot.ort);
                 if (shot.effekt === 'reifen')
-                    later(900, () => { if (z.filmToken === token) cue('reifen'); });
+                    later(900, () => { if (z.filmToken === token && !z.filmPaused) cue('reifen'); });
                 else cue(shot.effekt);
+                for (const effect of shot.geraeusche || []) {
+                    if (!prefs.schreck && effect.art === 'ferner_schrei') continue;
+                    later(effect.nach, () => { if (token === z.filmToken && !z.filmPaused) cue(effect.art); });
+                }
                 if (!z.filmPaused) {
                     shotStart = Date.now();
                     filmTimer = later(shotLeft, next);
@@ -500,7 +526,7 @@
             cinema.replaceChildren(h('section', { class: 'az2-film az2-wait', role: 'dialog', 'aria-label': 'Gemeinsame Szene' }, h('div', {}, tag('DIE GEMEINSAME ZEIT PAUSIERT'), h('h2', {}, 'Ein Augenblick für alle.'), h('p', {}, (a().scene?.bestaetigt.length || 0) + '/' + a().roster.length + ' haben die Szene gesehen.'), b('Szene noch einmal ansehen', () => { z.ack = false; z.replay = true; z.shot = 0; drawShot(); }, 'quiet'), host ? b('Referenzplätze verwalten', manage, 'quiet') : null)));
         }
         function end(e) { if (z.end)
-            return; z.end = e; z.travel++; const f = e.arizona; startFilm({ id: 'outro', titel: f.titel, zeilen: [{ titel: f.titel, text: f.text, ort: 'kern', bild: 'kern', video: 'kern-ende-' + (e.geschafft ? f.wahl.finale : 'abbruch'), effekt: e.geschafft ? 'nullpunkt' : 'riss', dauer: 10 }, { titel: 'Der Rückweg', text: f.nach, ort: e.geschafft ? 'notausgang' : 'funkwarte', video: e.geschafft ? 'notausgang-ende' : 'funkwarte-ende', bild: 'abstieg', effekt: e.geschafft ? 'wind' : 'herz', dauer: 10 }] }, true); }
+            return; z.end = e; z.travel++; const f = e.arizona; startFilm({ id: 'outro', titel: f.titel, zeilen: [{ titel: f.titel, text: f.text, ort: 'kern', bild: 'kern', video: 'kern-ende-' + (e.geschafft ? f.wahl.finale : 'abbruch'), effekt: e.geschafft ? 'nullpunkt' : 'riss', dauer: 10 }, { titel: 'Der Rückweg', text: f.nach, ort: e.geschafft ? 'notausgang' : 'funkwarte', video: e.geschafft ? 'notausgang-ende' : 'funkwarte-ende', bild: 'abstieg', effekt: e.geschafft ? 'wind' : 'herz', weg: e.geschafft ? 'JANUS-Kern → Servicegang → Ausstiegsschacht' : 'JANUS-Kern → abgeschirmte Funkwarte', dauer: 10 }] }, true); }
         function result() { el.dataset.cinema = ''; cinema.replaceChildren(); focus.replaceChildren(); closeDrawer(); sound.stop(); const e = z.end, f = e.arizona; welt?.ort(e.geschafft ? 'pannenplatz' : 'funkwarte'); hud.replaceChildren(h('div', { class: 'az2-result' }, tag('EURE GEMEINSAME GESCHICHTE'), h('h1', {}, f.titel), h('div', { class: 'az2-stars' }, '★'.repeat(e.sterne) + '☆'.repeat(3 - e.sterne)), h('p', {}, f.nach), h('div', { class: 'az2-specs' }, time(e.zeit) + ' · ' + e.geloest + '/8 Systeme · ' + e.hinweise + ' Hinweise'), host ? b('Zurück zu Clavis', () => host.fertig(), 'primary') : h('p', { class: 'az2-small' }, 'Du kannst diese Seite schließen.'))); }
         function moment(art) { if (z.seen.has(art) || z.end)
             return; z.seen.add(art); if (prefs.schreck) {
