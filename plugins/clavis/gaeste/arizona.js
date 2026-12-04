@@ -195,34 +195,62 @@
                 closeDrawer();
         }
         async function travel(id, after) {
+            if (z.busy) return;
             if (!a().freigegeben.includes(id))
                 return toast('Dieser Weg ist noch verriegelt.');
+            if (id === z.ort) {
+                closeDrawer();
+                after?.();
+                return;
+            }
             const token = ++z.travel, route = Object.keys(z.room.orte), at = route.indexOf(z.ort), to = route.indexOf(id), step = to > at ? 1 : -1, path = [];
             for (let i = at + step; step > 0 ? i <= to : i >= to; i += step)
                 path.push(route[i]);
             if (!path.length)
                 path.push(id);
+            z.busy = true;
+            hud.classList.add('az2-busy');
             z.mode = 'welt';
             focus.replaceChildren();
             closeDrawer();
-            const next = async () => { if (token !== z.travel || z.scene || z.end || a().pausen.length)
-                return; const id = path.shift(); if (!id) {
-                after?.();
-                return;
-            } const r = await request({ typ: 'arizona_ort', ort: id, reise: true }); if (!r.richtig)
-                return toast(r.info); cue(['treppe', 'lift'].includes(id) ? 'aufzug' : 'tuer'); z.ort = id; sound.ort(id); render(true); if (welt?.verfuegbar)
-                welt.wechseln(id, () => { if (path.length)
-                    later(prefs.bewegung ? 750 : 50, next);
-                else
-                    after?.(); });
-            else
-                next(); };
+            showMarker();
+            const finish = completed => {
+                if (token !== z.travel) return;
+                z.busy = false;
+                hud.classList.remove('az2-busy');
+                if (completed) after?.();
+                showMarker();
+            };
+            const next = async () => {
+                if (token !== z.travel || z.dead) return;
+                if (z.scene || z.end || a().pausen.length) return finish(false);
+                const id = path.shift();
+                if (!id) return finish(true);
+                const from = z.ort;
+                const r = await request({ typ: 'arizona_ort', ort: id, reise: true });
+                if (token !== z.travel || z.dead) return;
+                if (!r.richtig) {
+                    finish(false);
+                    return toast(r.info);
+                }
+                const connectsLift = (from === 'lift' && id === 'schleuse') || (from === 'schleuse' && id === 'lift');
+                cue(connectsLift ? 'schritte' : id === 'lift' ? 'aufzug' : 'tuer');
+                z.ort = id;
+                sound.ort(id);
+                render(true);
+                if (welt?.verfuegbar && welt.wechseln(id, () => {
+                    if (path.length) later(prefs.bewegung ? 750 : 50, next);
+                    else finish(true);
+                }) !== false) return;
+                next();
+            };
             if (welt?.verfuegbar && z.ort !== 'mast')
                 welt.tuer(next);
             else
                 next();
         }
         function openInstrument() {
+            if (z.busy) return;
             if (!mine() || !g())
                 return toast('Dein Messplatz wird noch übertragen.');
             if (z.scene || a().pausen.length || a().vote)

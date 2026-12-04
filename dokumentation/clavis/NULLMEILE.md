@@ -6,7 +6,7 @@ Ihr versucht zuerst, von draußen über den Satellitensender Hilfe zu rufen. Die
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.4** aktualisieren. Die Lyra-Fassung enthält 94 animierte Aufnahmen. Achtzehn davon sind mit 1152 × 648 Pixeln kodiert.
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.5** aktualisieren. Die Lyra-Fassung enthält 95 animierte Aufnahmen. 22 davon sind mit 1152 × 648 Pixeln kodiert.
 
 ## Allein oder gemeinsam beginnen
 
@@ -19,6 +19,10 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 ## Schauplätze und Kameraführung
 
 Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
+
+Im eigenen Liftschacht folgt die Kamera der Kabine bis zum unteren Absatz. Erst dort öffnet sich das Gitter. Der Weg zur Druckschleuse führt durch einen Verbindungsgang mit eigener Laufsequenz. Bis zum Ende des Weges bleiben die Geräte geschlossen.
+
+Am Pumpensteg spiegeln sich Geländer, Rohre und Leuchten im bewegten Wasser. Die Schatten im Schacht folgen der Kabine und ihren Gittern. Im Wartungstrakt und im Kühlkreislauf verbinden Flansche und Halterungen die Leitungen mit Pumpen, Wänden und Decke. Das Beobachtungspult fasst die Monitore in einem gemeinsamen Gehäuse zusammen. Schatten und Spiegelungen sind bereits in den Filmaufnahmen berechnet.
 
 Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Im Van spiegeln sich Canyon und Straße. Die Instrumente reagieren auf die Fahrt. Tore, Türen und Geräte sind räumlich ausmodelliert. Unter Tage streut das Licht an den Leuchten. Die Kamera stellt bei Nahaufnahmen auf das Gerät scharf. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde.
 

@@ -339,7 +339,7 @@
             const request = ++reaction;
             motion = true;
             decorate();
-            const next = arrival(id);
+            const next = id === 'lift' && room === 'treppe' ? 'lift-abstieg-aufzug' : arrival(id);
             enter(id);
             const finish = () => {
                 if (request !== reaction || dead) return;
@@ -410,10 +410,10 @@
                 film = true;
                 decorate();
                 const id = filmKey(shot);
-                if (nextShot?.weg) prepare(arrival(nextShot.ort));
+                if (nextShot?.weg && !nextShot.einstiegImFilm) prepare(arrival(nextShot.ort));
                 prepare(filmKey(nextShot));
                 const lead = arrival(shot.ort);
-                if (shot.weg && !reduced && !paused && clips[lead] && clips[lead].file !== clips[waiting(shot.ort)]?.file) {
+                if (shot.weg && !shot.einstiegImFilm && !reduced && !paused && clips[lead] && clips[lead].file !== clips[waiting(shot.ort)]?.file) {
                     prepare(id);
                     const entrance = await display(lead, { restart:true });
                     if (stamp !== reaction || dead) return null;
