@@ -1,8 +1,9 @@
 'use strict';
 
 (() => {
-    const devices = new Set(['mast', 'schleuse', 'gang', 'archiv', 'turbine', 'quarantaene', 'beobachtung', 'kern']);
-    const waiting = id => id + '-halt';
+    const stations = { funk: 'mast', schleuse: 'schleuse', gang: 'gang', echo: 'archiv', resonanz: 'resonanz', strom: 'turbine',
+        relais: 'relais', anker: 'quarantaene', zeugen: 'beobachtung', nullpunkt: 'kern' };
+    const devices = new Set(Object.values(stations));
     const arrival = id => id + '-eintritt';
     const instrument = id => id + '-' + (id === 'mast' ? 'funkpult' : 'geraet');
     const filmKey = shot => shot && (shot.video || [shot.ort, shot.bild, shot.effekt].join('-'));
@@ -141,7 +142,11 @@
         let marker = null, allowed = new Set(ids.slice(0, 5)), wanted = null;
         let paused = false, reduced = false, scare = true, film = false, dead = false;
         let motion = false, sequence = 0, reaction = 0, dialValue = 0, informed = false, failed = false;
-        let stage = null;
+        let stage = null, notbetrieb = null, route = ids;
+        function waiting(id) {
+            const aktivesSchott = id === 'funkwarte' && notbetrieb;
+            return aktivesSchott && clips[aktivesSchott] ? aktivesSchott : id + '-halt';
+        }
         frame.append(poster, dial);
         layer.append(frame, flash);
         root.append(layer);
@@ -238,7 +243,7 @@
             prepare(waiting(id));
             if (devices.has(id)) prepare(instrument(id));
             if (devices.has(id)) prepare(id + '-fehler');
-            prepare(arrival(raeume[id]?.nachher));
+            prepare(arrival(route[route.indexOf(id) + 1]));
             if (id === 'schleuse' && pressure && !wheels.size) {
                 pressure.tiles.forEach((file, i) => {
                     const image = new Image();
@@ -357,16 +362,22 @@
                 display(next, { restart:true }).then(slot => waitForEnd(slot, finish));
             }
         }
-        function interrupt(id, returnToIdle = true) {
-            if (film || motion || reduced || !clips[id]) return;
+        function interrupt(id, returnToIdle = true, started, ended) {
+            if (film || motion || paused || reduced || !clips[id]) return false;
             const stamp = ++reaction;
             motion = true;
             decorate();
-            display(id, { restart:true }).then(slot => waitForEnd(slot, () => {
-                if (dead || stamp !== reaction) return;
-                motion = false;
-                if (returnToIdle) idle();
-            }));
+            display(id, { restart:true }).then(slot => {
+                if (slot && !dead && stamp === reaction) started?.();
+                waitForEnd(slot, () => {
+                    if (!dead && stamp === reaction) {
+                        motion = false;
+                        if (returnToIdle) idle();
+                    }
+                    ended?.();
+                });
+            });
+            return true;
         }
         function focus(id, after) {
             if (film) { after?.(); return; }
@@ -380,6 +391,13 @@
             get verfuegbar() { return !failed; },
             stand(state) {
                 allowed = new Set(state.freigegeben || []);
+                route = state.route || ids;
+                const schott = state.zwischenfall ? 'funkwarte-schott-warten' : state.wahl?.schott ? 'funkwarte-schott-offen' : null;
+                if (notbetrieb !== schott) {
+                    notbetrieb = schott;
+                    if (notbetrieb) prepare(notbetrieb);
+                    if (room === 'funkwarte' && !film && !motion) idle();
+                }
                 if (state.prolog?.schritt === 'weg') {
                     allowed.add('zugang');
                     allowed.add('mast');
@@ -388,8 +406,13 @@
                 }
                 if (stage !== state.stage) {
                     stage=state.stage;
-                    const nextTask = ['mast','schleuse','gang','archiv','turbine','quarantaene','beobachtung','kern'][stage];
+                    const art = state.plan?.[stage], nextTask = stations[art];
                     if (nextTask) prepare(arrival(nextTask));
+                    if (art === 'echo') prepare('janus-original');
+                    if (art === 'zeugen') {
+                        prepare('janus-vorlauf');
+                        prepare('janus-referenz');
+                    }
                 }
             },
             ort(id) {
@@ -442,6 +465,7 @@
                 });
             },
             regieEnde() { reaction++; film = false; motion = false; },
+            detailfilm(id, started, ended) { return interrupt(id, true, started, ended); },
             wahl(key, value) {
                 const id = { nika: 'beobachtung', daten: 'funkwarte' }[key];
                 if (id) interrupt(id + '-' + value);

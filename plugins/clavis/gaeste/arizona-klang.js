@@ -3,7 +3,7 @@
 Clavis.ArizonaKlang = function () {
     const K = Clavis.klang;
     let ctx, bus, master, musicBus, scoreFilter, ort = 'strasse', an = false, gewollt = false,
-        musik = true, laut = .6, duck = false, spannung = 0, takt = null, schritt = 0;
+        musik = true, laut = .6, duck = false, soundDetail = false, spannung = 0, takt = null, schritt = 0;
     let nextBar = 0, bar = 0, arrangement = 'road', bowWave, vowelWave;
     let nextAmbient = 0, ambientIndex = 0;
     const outside = ['umleitung','strasse','pannenplatz','zugang','mast'];
@@ -12,7 +12,8 @@ Clavis.ArizonaKlang = function () {
         zugang:['wind','metalllast'], mast:['relais','wind'], treppe:['klopfen','schritt'],
         lift:['metalllast','relais'], schleuse:['tropfen','zischen'], wartung:['zischen','tropfen'],
         gang:['schritt','klopfen'], depot:['metalllast','tropfen'], archiv:['relais','schritt'],
-        kuehlung:['zischen','tropfen'], turbine:['metalllast','strom'], pumpensteg:['tropfen','zischen'],
+        kuehlung:['zischen','tropfen'], resonanz:['taktanschlag','schritt'], turbine:['metalllast','strom'], pumpensteg:['tropfen','zischen'],
+        relais:['relais','tropfen'],
         quarantaene:['klopfen','zischen'], beobachtung:['relais','schritt'],
         funkwarte:['relais','tropfen'], kern:['metalllast','zischen'], notausgang:['wind','tropfen']
     };
@@ -209,7 +210,73 @@ Clavis.ArizonaKlang = function () {
         if (!ok())
             return;
         scoreAccent(art);
-        if (art === 'wind' || art === 'sand') {
+        if (art === 'vorzeichen') {
+            // A soft filtered preview travels in from the wrong direction.
+            tone(122,.57,.047,.63,61,0,'triangle');
+            noise(.31,.041,620,.58,'bandpass',.06,234);
+            tone(122,.13,.057,-.29,53,.81);
+            noise(.11,.061,1670,-.31,'bandpass',.81,730);
+        }
+        else if (art === 'taktanschlag') {
+            [142,377,626].forEach((f,i)=>tone(f,.38+i*.12,.063/(i+1),-.28,f*.985));
+            noise(.078,.050,1810,-.29,'bandpass',.012,630);
+        }
+        else if (art === 'blindimpuls' || art === 'blindreferenz') {
+            const vorlauf = art === 'blindimpuls', optical = (vorlauf ? 25 : 31) / 24, impact = (vorlauf ? 45 : 28) / 24;
+            tone(916,.24,.048,.52,1057,optical,'sine');
+            tone(152,.21,.066,-.25,69,impact,'triangle');
+            noise(.108,.070,1970,-.29,'bandpass',impact,691);
+            tone(57,.52,.025,-.15,41,impact+.04);
+        }
+        else if (art === 'membran') {
+            noise(1.60,.073,950,-.46,'bandpass',.14,270);
+            tone(49,1.26,.061,-.27,82,.61,'triangle');
+            noise(.18,.062,1210,.54,'lowpass',1.55);
+        }
+        else if (art === 'bohrkern') {
+            tone(840,.38,.032,.32,1044,.82,'sine');
+            tone(37,1.26,.051,.0,31,1.31,'sine');
+            noise(.20,.068,2040,-.31,'bandpass',2.08,1110);
+            noise(.55,.044,765,.42,'lowpass',2.13);
+            noise(.16,.019,1630,.07,'bandpass',2.56,630);
+        }
+        else if (art === 'schott-fall' || art === 'schott-halt' || art === 'schott-abzug') {
+            const abzug = art === 'schott-abzug';
+            const anschlag = art === 'schott-fall' ? 1.05 : abzug ? 2.30 : .72;
+            noise(abzug ? 1.52 : .66,.066,abzug ? 1180 : 490,-.46,'bandpass',.30,370);
+            noise(.31,.094,820,.20,'bandpass',anschlag,215);
+            tone(122,.50,.092,-.30,51,anschlag,'triangle');
+            tone(47,.74,.063,.17,34,anschlag + .03,'sine');
+        }
+        else if (art === 'schutzalarm') {
+            for (const delay of [0,.48,.96]) {
+                tone(634,.21,.066,.32,514,delay,'triangle');
+                tone(380,.32,.045,-.38,325,delay+.04);
+            }
+        }
+        else if (art === 'absorbieren' || art === 'relaisfrei') {
+            const teile = art === 'absorbieren' ? 4 : 8;
+            for (let i=0; i<teile; i++) {
+                const t = .38 + i * (art === 'absorbieren' ? .47 : .28);
+                tone(181 + 17 * i,.26,.044,(i % 4 - 1.5) * .27,98,t,'triangle');
+                noise(.10,.047,1160+155*i,(i % 4 - 1.5) * .28,'bandpass',t,590);
+            }
+        }
+        else if (art === 'bandsprung') {
+            [0,.48,1.17].forEach((t,i)=>noise(.12,.036,1720-i*230,-.55+i*.43,'bandpass',t));
+            tone(262,1.21,.026,-.32,149,.14,'triangle');
+        }
+        else if (art === 'rotorlast' || art === 'trennschlag') {
+            const end=art==='trennschlag'?29:77;
+            [51,104,157].forEach((f,i)=>tone(f,1.31+i*.25,.052/(i+1),-.42+i*.4,end*(i+1),0,'triangle'));
+            noise(.35,.061,590,.37,'bandpass',.47,240);
+            tone(452,.095,.037,.25,210,1.02,'triangle');
+        }
+        else if (art === 'sonde') {
+            tone(668,.10,.043,.15,760,0,'triangle');
+            noise(.12,.032,430,-.13,'lowpass',.18);
+        }
+        else if (art === 'wind' || art === 'sand') {
             noise(2.5, .034, 430, -.5, 'lowpass');
             noise(1.7, .009, 1500, .6, 'bandpass', .4);
         }
@@ -239,10 +306,11 @@ Clavis.ArizonaKlang = function () {
             [43, 86, 129].forEach((f, i) => tone(f, 5, .07 / (i + 1), -.5, f * .85));
             noise(1.45, .023, 160, -.4, 'lowpass');
         }
-        else if (art === 'reifen') {
-            noise(.18, .2, 1800, .6, 'highpass');
-            noise(1.8, .15, 440, .6, 'lowpass');
-            tone(57, 1, .08, .2, 24);
+        else if (art === 'reifen' || art === 'reifen-vorweg') {
+            const vorweg = art === 'reifen-vorweg';
+            noise(.18, vorweg ? .113 : .2, 1800, .6, vorweg ? 'bandpass' : 'highpass');
+            noise(vorweg ? .49 : 1.8, vorweg ? .067 : .15, 440, .6, 'lowpass');
+            tone(57, vorweg ? .35 : 1, vorweg ? .028 : .08, .2, 24);
         }
         else if (art === 'funk' || art === 'intercom') {
             noise(.25, .043, 1100, -.55);
@@ -378,7 +446,7 @@ Clavis.ArizonaKlang = function () {
         delay.connect(wet).connect(comp);
         delay.connect(filter).connect(feed).connect(delay);
         musicBus = own(ctx.createGain());
-        musicBus.gain.value = musik ? 1 : 0;
+        musicBus.gain.value = scoreVolume();
         scoreFilter = own(ctx.createBiquadFilter());
         scoreFilter.type = 'lowpass';
         scoreFilter.frequency.value = scoreBrightness();
@@ -464,6 +532,7 @@ Clavis.ArizonaKlang = function () {
     function updateVolume() {
         if (master) master.gain.setTargetAtTime(laut * (duck ? .3 : 1), ctx.currentTime, .075);
     }
+    function scoreVolume() { return musik ? soundDetail ? .16 : 1 : 0; }
     return { start, stop, cue, ort: move, laut(v) {
             laut = Math.max(0, Math.min(1, Number(v) || 0));
             updateVolume();
@@ -471,8 +540,12 @@ Clavis.ArizonaKlang = function () {
             if (musik === !!v) return;
             musik = !!v;
             if (!musicBus) return;
-            musicBus.gain.setTargetAtTime(musik ? 1 : 0, ctx.currentTime, .19);
+            musicBus.gain.setTargetAtTime(scoreVolume(), ctx.currentTime, .19);
             if (musik) scheduleScore();
+        }, detail(v) {
+            if (soundDetail === !!v) return;
+            soundDetail = !!v;
+            if (musicBus) musicBus.gain.setTargetAtTime(scoreVolume(), ctx.currentTime, soundDetail ? .11 : .48);
         }, ducken(v) {
             duck = !!v;
             updateVolume();

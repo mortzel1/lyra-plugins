@@ -1,10 +1,10 @@
 {
   "kennung": "clavis",
   "name": "Clavis",
-  "version": "2.5.6",
+  "version": "2.5.7",
   "untertitel": "Escape Rooms und lebendige Ermittlungen – allein oder im Team",
   "kategorie": "lernen",
-  "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE neu inszeniert: zwanzig Schauplätze mit vorgeladenen 24-fps-Filmclips, reaktiven Geräten und entscheidungsabhängigen Sequenzen. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
+  "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE führt in das unterirdische ASTER-Labor mit neuem Versuchsablauf, mechanischen Geräten und filmischen Blindversuchen bei 24 Bildern pro Sekunde. Entscheidungen über den Stromkreis, die Originalaufnahmen und das Notnetz verändern den Einsatz. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
   "farbe": "#C99A3B",
   "symbol": "<circle cx='7.5' cy='9' r='4.2' fill='none' stroke-width='1.9'/><path d='M10.6 11.8L20 21.2M15.8 17l2.4-2.4M18.2 19.4l2.4-2.4' stroke-width='1.9' fill='none'/>",
   "einstieg": "index.html",
@@ -21,7 +21,7 @@
     "Allein oder 2–8 Ermittler: eigene Standorte, parallele Maßnahmen, gemeinsame Belege, Teamfunk, Aufgabenabsprachen und getrennte Stimmen bei wichtigen Beschlüssen.",
     "Mehrere unabhängige Lösungswege und spätere Sackgassen. Gesprächsführung, Öffentlichkeit, Fallzeit und Kontaktstrategie verändern den Verlauf und das Ende. Automatische lokale Sicherung und Wiederaufnahme.",
     "Die Schwarze Reserve jetzt direkt in Clavis: zwölf Teamoperationen, vier Live-Kontrollen, sechzehn Filmbilder und dauerhafte persönliche Festnahmen. Keine zusätzliche Plugin-Installation.",
-    "Premium III: NULLMEILE – Protokoll JANUS für 1–8 Personen. Zwanzig räumlich gerenderte Drehorte mit Kamerafahrten, bewegten Warteschleifen und live reagierenden Geräten. Ein Gerät pro Abschnitt, eigene Messanzeigen und wechselnde Zweier- und Dreiertrupps. Allein übernimmt Nika den getrennten inneren Messplatz.",
+    "Premium III: NULLMEILE – Protokoll JANUS für 1–8 Personen. 20 bis 22 räumlich gerenderte Drehorte mit Kamerafahrten, mechanischen Nahaufnahmen und reaktiven Geräten. Die Nachhallkammer erweitert Schwer und Experte, das Relaiswerk den Mehrspielermodus. Ein Gerät pro Abschnitt, eigene Messanzeigen und wechselnde Zweier- und Dreiertrupps. Allein übernimmt Nika den getrennten inneren Messplatz.",
     "Premium II: Mercy Creek – Die letzte Schicht: neun Schauplätze, zehn verbundene Geräte, selbst gespielte Entscheidungen, Minenfahrt und mehrere Enden; eigene Klangregie, Filmsequenzen und keine automatische Computerstimme",
     "Premium: „Der Wald hört mit“ – sieben gezeichnete Schauplätze, acht verbundene Rätsel, Waldgeräusche, neun Filmsequenzen und Entscheidungen mit mehreren Enden; ab 14",
     "Acht fertige Räume in vier Schwierigkeiten – vom Zauberzirkus für Kinder bis zum Horror-Sanatorium ab 18",
@@ -37,6 +37,11 @@
     "Eigene Räume im Editor bauen"
   ],
   "neuerungen": {
+    "2.5.7": [
+      "NULLMEILE stellt das Experiment JANUS in den Mittelpunkt. Prüft den Vorlauf am interaktiven Blindprüfstand und entscheidet über den getrennten Notruf.",
+      "Das Relaiswerk erweitert die Teamroute. Auf Schwer und Experte öffnet sich die Nachhallkammer. Im Testlauf können alle 22 Schauplätze allein besucht werden.",
+      "Neue Notbetrieb-Szenen mit zwei Ausgängen, überarbeitete Laborbeleuchtung, mechanische Nahaufnahmen und 118 animierte Aufnahmen bei 24 Bildern pro Sekunde."
+    ],
     "2.5.6": [
       "Der Solo-Testlauf lässt dich jedes Rätsel an seiner Station überspringen und alle Schauplätze ohne Zeitdruck erkunden.",
       "Nika Voss stellt sich am Notruf als Technikerin der Anlage vor. Die Hausleitung erklärt, wo sie sitzt und weshalb sie euren Ruf hört.",
