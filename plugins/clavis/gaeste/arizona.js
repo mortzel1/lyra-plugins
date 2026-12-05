@@ -70,16 +70,36 @@
             welt.hotspot(marker);
         }
         function syncWorld() { welt?.stand(a(), z.state?.geloest || {}); welt?.ruhig(!prefs.bewegung); welt?.schreck?.(prefs.schreck); welt?.aktiv?.(false); welt?.pause(a().pausen.some(p => p !== 'Filmszene') || z.filmPaused); }
-        function header() { return h('header', { class: 'az2-top' }, h('div', { class: 'az2-brand' }, 'NULLMEILE', h('small', {}, z.room?.orte[z.ort]?.name || 'SERVICE ROAD 9')), h('div', { class: 'az2-tools' }, h('span', { class: 'az2-clock', 'data-clock': 'true' }, time(clock())), b(a().solo ? 'Hausleitung' : 'Team ' + a().roster.filter(p => p.da).length + '/' + Math.max(1, a().roster.length), team, 'quiet', { 'aria-label': 'Team öffnen' }), b('Menü', menu, 'quiet', { 'aria-label': 'Spielmenü öffnen' }))); }
+        function header() {
+            const hausleitung = a().prolog.schritt === 'fertig' ? 'Hausleitung · Nika' : 'Hausleitung';
+            return h('header', { class: 'az2-top' }, h('div', { class: 'az2-brand' }, 'NULLMEILE', h('small', {}, z.room?.orte[z.ort]?.name || 'SERVICE ROAD 9')),
+                h('div', { class: 'az2-tools' }, a().testlauf ? tag('Testlauf') : h('span', { class: 'az2-clock', 'data-clock': 'true' }, time(clock())),
+                    b(a().solo ? hausleitung : 'Team ' + a().roster.filter(p => p.da).length + '/' + Math.max(1, a().roster.length), team, 'quiet', { 'aria-label': 'Team öffnen' }), b('Menü', menu, 'quiet', { 'aria-label': 'Spielmenü öffnen' })));
+        }
         function lobby() {
             if (!z.room) {
                 hud.replaceChildren(h('div', { class: 'az2-loading' }, 'Die Station wird aufgebaut …'));
                 return;
             }
             const people = z.state?.spieler || [], ready = people.filter(p => a().bereit[p.id]).length, own = !!a().bereit[ich.id];
+            const kannTesten = host?.testen && people.length === 1 && people[0].id === ich.id;
             el.dataset.phase = 'lobby';
             hud.replaceChildren(h('div', { class: 'az2-lobby' }, tag('CLAVIS · ALLEIN ODER IM TEAM · AB 14'), h('h1', {}, 'NULL', h('em', {}, 'MEILE')), h('p', { class: 'az2-lead' }, 'Ihr wolltet durch Arizona. Jetzt steht euer Van auf einer verlassenen Nebenstraße. Hinter dem Zaun blinkt die einzige Notrufstelle weit und breit.'), h('div', { class: 'az2-specs' }, '1–8 Personen · ' + z.room.minuten + ' Minuten · getrennte Perspektiven'), h('div', { class: 'az2-ready' }, people.map(p => h('span', { class: a().bereit[p.id] ? 'on' : '' }, a().bereit[p.id] ? '● ' : '○ ', p.name))), b(own ? 'Bereit · ' + ich.name : 'Ich bin bereit', async () => { audio(); const r = await request({ typ: 'arizona_bereit', wert: !own }); if (!r.richtig)
-                toast(r.info); }, 'primary'), host ? b('Den Roadtrip beginnen →', () => { audio(); host.starten(); }, 'primary', { disabled: people.length < 1 || people.length > 8 || ready !== people.length }) : null, b('Klang & Darstellung', settings, 'quiet'), h('p', { class: 'az2-small' }, people.length === 1 ? 'Allein: Ein innerer Messplatz kann später über die Hausleitung helfen. Oder lade weitere Personen ein.' : 'Jede Person bestätigt ihre Bereitschaft. Sprecht miteinander; eure Messplätze zeigen unterschiedliche Informationen.')));
+                toast(r.info); }, 'primary'), host ? b('Den Roadtrip beginnen →', () => { audio(); host.starten(); }, 'primary', { disabled: people.length < 1 || people.length > 8 || ready !== people.length }) : null,
+                kannTesten ? b('Testlauf starten', () => { audio(); if (host.testen() === false) toast('Der Testlauf ist für eine Person verfügbar.'); }, 'quiet', { title: 'Alle Schauplätze mit überspringbaren Rätseln erkunden' }) : null,
+                b('Klang & Darstellung', settings, 'quiet'), h('p', { class: 'az2-small' }, people.length === 1 ? 'Allein: Ein innerer Messplatz kann später über die Hausleitung helfen. Oder lade weitere Personen ein.' : 'Jede Person bestätigt ihre Bereitschaft. Sprecht miteinander; eure Messplätze zeigen unterschiedliche Informationen.')));
+        }
+        function testSkipButton() {
+            if (!a().testlauf || spectator() || z.room.aufgaben[a().stage]?.ort !== z.ort)
+                return null;
+            return b('Rätsel überspringen', async () => {
+                if (z.busy || z.scene || z.end || a().vote || a().pausen.length)
+                    return;
+                z.busy = true;
+                const r = await request({ typ: 'arizona_test_weiter', stage: a().stage });
+                z.busy = false;
+                if (!r.richtig) toast(r.info);
+            }, 'quiet az2-skip');
         }
         function objective() {
             const step = a().prolog?.schritt || 'fertig';
@@ -89,7 +109,7 @@
             }
             const stage = Math.min(a().stage, 7), op = z.room.aufgaben[stage], own = g()?.abgegeben.includes(ich.id), at = z.ort === op.ort;
             return h('div', { class: 'az2-goal' }, tag('AUFTRAG ' + (stage + 1) + ' / 8'), h('h2', {}, GOALS[stage]), h('p', {}, own ? 'Dein Beitrag ist bestätigt. ' + g().abgegeben.length + '/' + g().ids.length + ' Bedienplätze liegen vor.' : at ? 'Ein gemeinsames System. Beginne mit deiner eigenen Messanzeige.' : 'Als Nächstes erreicht ihr „' + z.room.orte[op.ort].name + '“.'),
-                b(spectator() ? 'Zuschauerplatz' : at ? 'Messgerät ablesen' : 'Weg folgen', () => at ? openInstrument() : travel(op.ort, openInstrument), 'primary', { disabled: spectator() }));
+                b(spectator() ? 'Zuschauerplatz' : at ? 'Messgerät ablesen' : 'Weg folgen', () => at ? openInstrument() : travel(op.ort, a().testlauf ? undefined : openInstrument), 'primary', { disabled: spectator() }), testSkipButton());
         }
         async function opening(step) {
             if (z.busy || z.scene)
@@ -419,7 +439,7 @@
                 render(true);
             }
             else
-                chat('gruppe'); }, 'quiet'), b('Hilfe', help, 'quiet'))));
+                chat('gruppe'); }, 'quiet'), b('Hilfe', help, 'quiet'), testSkipButton())));
         }
         async function submit() { const group = g(), id = group.id; cue('relais'); welt?.reaktion(.8); const r = await request({ typ: 'arizona_beitrag', gruppe: id, rev: z.priv.rev, impuls: group.impuls, antwort: value() }); if (g()?.id !== id || g().versuche > group.versuche)
             return; z.feedback = r.info; if (!r.richtig) {
@@ -448,7 +468,14 @@
             if (focused)
                 input.focus({ preventScroll: true });
         }
-        function team() { drawer(a().solo ? 'Deine Hausleitung' : 'Euer Team', h('div', {}, a().solo ? h('p', {}, 'Nika bedient einen inneren Messplatz. Gib ihr deine Messwerte durch; ihre Antwort findest du dann an deinem eigenen Gerät. Du löst und bestätigst deinen Teil selbst.') : null, a().roster.map(p => h('p', {}, p.da ? '● ' : '○ ', p.name, g()?.abgegeben.includes(p.id) ? ' · Beitrag bestätigt' : '')), b('Teamfunk öffnen', () => chat('team'), 'primary'), host ? b('Referenzplätze verwalten', manage, 'quiet') : null), 'team'); }
+        function team() {
+            const nika = a().prolog.schritt === 'fertig' ? h('div', {}, h('h3', {}, 'Nika Voss · ASTER-Feldtechnik'),
+                h('p', {}, 'Nika hatte Dienst, als das Quarantäneschott verriegelt wurde. Auf euren Ruf an Station N9 antwortete sie über die interne Leitung.'),
+                a().solo ? h('p', {}, 'Nika übernimmt den inneren Messplatz. Tausche deine Messwerte mit ihr aus und bediene dein eigenes Gerät.') : null) : null;
+            drawer(a().solo ? 'Deine Hausleitung' : 'Euer Team', h('div', {}, nika,
+                a().roster.map(p => h('p', {}, p.da ? '● ' : '○ ', p.name, g()?.abgegeben.includes(p.id) ? ' · Beitrag bestätigt' : '')),
+                b('Teamfunk öffnen', () => chat('team'), 'primary'), host ? b('Referenzplätze verwalten', manage, 'quiet') : null), 'team');
+        }
         function menu() { drawer('Euer Einsatz', h('div', { class: 'az2-menu' }, b('Zur aktuellen Aufgabe', () => { closeDrawer(); if (a().prolog?.schritt !== 'fertig')
             return render(true); travel(z.room.aufgaben[Math.min(a().stage, 7)].ort); }, 'primary'), b('Feldbuch', journal, 'quiet'), a().prolog?.schritt === 'fertig' ? b('Umgebung untersuchen', inspect, 'quiet') : null, b('Freigegebene Bereiche', map, 'quiet'), b('Klang & Darstellung', settings, 'quiet'), host ? b('Teampause schalten', () => request({ typ: 'arizona_pause' }), 'quiet') : null, host ? b('Referenzplätze verwalten', manage, 'quiet') : null, host ? b('Einsatz abbrechen', () => host.beenden(), 'quiet') : null), 'menu'); }
         function inspect() { const entries = z.room.funde[z.ort]; drawer('Umgebung untersuchen', h('div', {}, entries.map((f, i) => b(f[0], async () => { const r = await request({ typ: 'arizona_lesen', ort: z.ort, index: i }); if (!r.richtig)
@@ -555,7 +582,17 @@
         }
         function end(e) { if (z.end)
             return; z.end = e; z.travel++; const f = e.arizona; startFilm({ id: 'outro', titel: f.titel, zeilen: [{ titel: f.titel, text: f.text, ort: 'kern', bild: 'kern', video: 'kern-ende-' + (e.geschafft ? f.wahl.finale : 'abbruch'), effekt: e.geschafft ? 'nullpunkt' : 'riss', dauer: 10 }, { titel: 'Der Rückweg', text: f.nach, ort: e.geschafft ? 'notausgang' : 'funkwarte', video: e.geschafft ? 'notausgang-ende' : 'funkwarte-ende', bild: 'abstieg', effekt: e.geschafft ? 'wind' : 'herz', weg: e.geschafft ? 'JANUS-Kern → Servicegang → Ausstiegsschacht' : 'JANUS-Kern → abgeschirmte Funkwarte', dauer: 10 }] }, true); }
-        function result() { el.dataset.cinema = ''; cinema.replaceChildren(); focus.replaceChildren(); closeDrawer(); sound.stop(); const e = z.end, f = e.arizona; welt?.ort(e.geschafft ? 'pannenplatz' : 'funkwarte'); hud.replaceChildren(h('div', { class: 'az2-result' }, tag('EURE GEMEINSAME GESCHICHTE'), h('h1', {}, f.titel), h('div', { class: 'az2-stars' }, '★'.repeat(e.sterne) + '☆'.repeat(3 - e.sterne)), h('p', {}, f.nach), h('div', { class: 'az2-specs' }, time(e.zeit) + ' · ' + e.geloest + '/8 Systeme · ' + e.hinweise + ' Hinweise'), host ? b('Zurück zu Clavis', () => host.fertig(), 'primary') : h('p', { class: 'az2-small' }, 'Du kannst diese Seite schließen.'))); }
+        function result() {
+            el.dataset.cinema = '';
+            cinema.replaceChildren(); focus.replaceChildren(); closeDrawer(); sound.stop();
+            const e = z.end, f = e.arizona;
+            welt?.ort(e.geschafft ? 'pannenplatz' : 'funkwarte');
+            const summary = e.testlauf ? e.geloest + ' gelöst · ' + f.uebersprungen + ' übersprungen'
+                : time(e.zeit) + ' · ' + e.geloest + '/8 Systeme · ' + e.hinweise + ' Hinweise';
+            hud.replaceChildren(h('div', { class: 'az2-result' }, tag(e.testlauf ? 'Testlauf' : 'EURE GEMEINSAME GESCHICHTE'), h('h1', {}, f.titel),
+                e.testlauf ? null : h('div', { class: 'az2-stars' }, '★'.repeat(e.sterne) + '☆'.repeat(3 - e.sterne)), h('p', {}, f.nach), h('div', { class: 'az2-specs' }, summary),
+                host ? b('Zurück zu Clavis', () => host.fertig(), 'primary') : h('p', { class: 'az2-small' }, 'Du kannst diese Seite schließen.')));
+        }
         function moment(art) { if (z.seen.has(art) || z.end)
             return; z.seen.add(art); if (prefs.schreck) {
             welt?.reaktion(.5, true);
@@ -598,7 +635,7 @@
                 }
                 const group = g();
                 const teamFault = previousGroup && group?.id === previousGroup.id && group.versuche > previousGroup.versuche;
-                if (teamFault) z.feedback = 'Gemeinsame Prüfung fehlgeschlagen. 20 Sekunden Verlust.';
+                if (teamFault) z.feedback = a().testlauf ? 'Prüfung fehlgeschlagen.' : 'Gemeinsame Prüfung fehlgeschlagen. 20 Sekunden Verlust.';
                 render();
                 if (teamFault) {
                     cue('fehler');

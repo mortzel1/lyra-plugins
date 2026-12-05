@@ -392,6 +392,13 @@ function spielen(entwurf, stufe, gruppe, { campus = false, fortsetzen = false } 
         }
     };
     S.leiter = ClavisLeiter.erstellen(gebaut, { senden, beiEnde: (erg) => ergebnisSichern(entwurf, stufe, erg), beiSpeichern: entwurf.premium === 'nachtakte' ? aktenStandSichern : undefined });
+    function starten(optionen) {
+        if (S.leiter.starten(optionen) === false)
+            return false;
+        S.einladenOffen = false;
+        leisteMalen();
+        return true;
+    }
     S.ansicht = Clavis.Spiel.erstellen(wurzel, {
         senden: (d) => S.leiter.eingang(ich, d),
         ich,
@@ -403,12 +410,8 @@ function spielen(entwurf, stufe, gruppe, { campus = false, fortsetzen = false } 
                 const p = S.online?.teilnehmer.get(id);
                 if (p)
                     S.online.entfernen(p);
-            }, starten: () => {
-                if (S.leiter.starten() === false)
-                    return;
-                S.einladenOffen = false;
-                leisteMalen();
-            }, beenden: spielVerlassen, fertig: spielFertig, einladung: () => S.online?.beitritt({ campusText: 'Weitere Personen können mit dem Link, QR-Code oder Campus beitreten.' }) },
+            }, starten, testen: !gruppe && entwurf.premium === 'arizona' ? () => starten({ testlauf: true }) : null,
+            beenden: spielVerlassen, fertig: spielFertig, einladung: () => S.online?.beitritt({ campusText: 'Weitere Personen können mit dem Link, QR-Code oder Campus beitreten.' }) },
     });
     if (gruppe) {
         S.online = LyraOnline.runde({
@@ -485,7 +488,7 @@ async function spielFertig() {
     zeichnen();
 }
 async function ergebnisSichern(entwurf, stufe, erg) {
-    if (!erg.geschafft)
+    if (!erg.geschafft || erg.testlauf)
         return;
     const alt = z.ergebnisse[entwurf.id];
     const neu = { zeit: erg.zeit, sterne: erg.sterne, stufe, datum: lyra.jetzt() };

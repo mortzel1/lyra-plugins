@@ -1,6 +1,6 @@
 # NULLMEILE · Protokoll JANUS — Clavis 2.5
 
-Hochwasser hat die Brücke unterspült. Die ausgeschilderte Umleitung führt über Service Road 9. Nach der Panne findet das Handy in der Schlucht kein Netz. Vom Van geht ihr durch ein offenes Fußgängertor zur Rufsäule am Funkhaus. Der Rufknopf schließt eine Kupferleitung zur Station. Nika Voss meldet sich, weil die Rufleuchte N9 angesprungen ist, und erfährt von euch, was passiert ist.
+Hochwasser hat die Brücke unterspült. Die ausgeschilderte Umleitung führt über Service Road 9. Nach der Panne findet das Handy in der Schlucht kein Netz. Vom Van geht ihr durch ein offenes Fußgängertor zur Rufsäule am Funkhaus. Der Rufknopf schließt eine Kupferleitung zur Station. Nika Voss, die diensthabende Technikerin von ASTER, hört euren Ruf hinter dem verriegelten Quarantäneschott. Von der Panne erfährt sie im Gespräch mit euch. Im Hausleitungsmenü steht ihr damaliger Standort zum Nachlesen.
 
 Ihr versucht zuerst, von draußen über den Satellitensender Hilfe zu rufen. Die Anlage blockiert den Notruf. Nika sitzt im Quarantänetrakt fest und entriegelt euch die Stahltür zum Abstieg. Über Treppe, Lastenlift und Druckschleuse erreicht ihr den Trennschalter. Auf dem Weg zeigen die Originalbänder, weshalb auch eine vertraute Stimme aus der Anlage überprüft werden muss.
 
@@ -11,6 +11,8 @@ Ihr versucht zuerst, von draußen über den Satellitensender Hilfe zu rufen. Die
 ## Allein oder gemeinsam beginnen
 
 Auf der NULLMEILE-Karte in Clavis gibt es **Allein spielen** und **Team einladen**. In der Lobby erst **Ich bin bereit**, danach **Den Roadtrip beginnen** wählen. Im Team müssen alle verbundenen Personen ihre Bereitschaft bestätigen.
+
+Zum Erkunden wählst du unter **Allein spielen** den **Testlauf starten**-Button. An jeder Station bringt dich **Rätsel überspringen** direkt zur nächsten Zwischensequenz und öffnet die folgenden Wege. Du kannst Messgeräte und Storyentscheidungen ausprobieren. Der Testlauf hat keinen Countdown und erscheint ohne Bestzeit oder Sterne im Abschluss.
 
 Allein bedient Nika den getrennten inneren Messplatz über die Hausleitung. Lies zunächst deine eigene Anzeige ab. Mit **Messwerte an Nika durchgeben** erhältst du ihre Beobachtung; anschließend leitest du deine Einstellung her und bedienst deinen eigenen Platz. Nikas Hinweis enthält keine fertige Lösung. Das Spiel verlangt kein Hin- und Herschalten zwischen erfundenen menschlichen Rollen.
 
