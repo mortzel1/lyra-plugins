@@ -41,13 +41,13 @@
             clearTimeout(timer);
             running = false;
         }
-        function still() {
-            if (!image.complete || !image.naturalWidth) return poster;
+        function still(frame = image) {
+            if (!frame.complete || !frame.naturalWidth) return poster;
             try {
                 const canvas = document.createElement('canvas');
-                canvas.width = image.naturalWidth;
-                canvas.height = image.naturalHeight;
-                canvas.getContext('2d').drawImage(image, 0, 0);
+                canvas.width = frame.naturalWidth;
+                canvas.height = frame.naturalHeight;
+                canvas.getContext('2d').drawImage(frame, 0, 0);
                 return canvas.toDataURL('image/webp', .82);
             } catch (_) {
                 return poster;
@@ -62,7 +62,8 @@
                 preloader.onload = () => {
                     if (generation !== current) return;
                     loaded = true;
-                    image.src = poster;
+                    // A room poster can show the destination from a different angle.
+                    image.src = still(preloader);
                     image.dispatchEvent(new Event('loadeddata'));
                 };
                 preloader.onerror = () => {
@@ -325,7 +326,10 @@
         }
         function idle() {
             const focus = detail && room + '-' + detail;
-            return display(clips[focus] ? focus : waiting(room), { loop:true });
+            const id = clips[focus] ? focus : waiting(room);
+            if (current?.video.loop && clips[current.id]?.file === clips[id]?.file)
+                return Promise.resolve(current);
+            return display(id, { loop:true });
         }
         function enter(id) {
             room = id;

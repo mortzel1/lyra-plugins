@@ -6,7 +6,7 @@ Ihr versucht zuerst, von draußen über den Satellitensender Hilfe zu rufen. Die
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.5** aktualisieren. Die Lyra-Fassung enthält 95 animierte Aufnahmen. 22 davon sind mit 1152 × 648 Pixeln kodiert.
+Öffne **Plugins → Meine Plugins → Clavis**. Über die Detailansicht kannst du auf **2.5.6** aktualisieren. Die Lyra-Fassung enthält 95 animierte Aufnahmen. Die sieben Aufnahmen der Druckschleuse und des Lifts sind in 1280 × 720 Pixeln kodiert.
 
 ## Allein oder gemeinsam beginnen
 
@@ -20,9 +20,9 @@ Mit zwei bis acht echten Personen besitzt jede einen privaten Messplatz. Die Inf
 
 Die zwanzig Schauplätze verwenden VideoTracking. Zu den Orten gehören bewegte Warteschleifen und geführte Kamerafahrten. Die Rätselstationen besitzen eigene Geräteansichten und Filme für eine abgelehnte Prüfung. Ein Notsignal, eine geöffnete Schleuse und der Start des Gegenstroms erscheinen als eigene Aufnahmen.
 
-Im eigenen Liftschacht folgt die Kamera der Kabine bis zum unteren Absatz. Erst dort öffnet sich das Gitter. Der Weg zur Druckschleuse führt durch einen Verbindungsgang mit eigener Laufsequenz. Bis zum Ende des Weges bleiben die Geräte geschlossen.
+Im eigenen Liftschacht folgt die Kamera der Kabine bis zum unteren Absatz. Erst dort öffnet sich das Gitter. Lift, Verbindungsgang und Druckschleuse sind Teile derselben Blender-Kulisse. Auf dem Weg kommen dieselbe Schleusentür, dieselben Rohre und dasselbe Handrad immer näher. Die Laufsequenz endet an der Kameraposition des Messplatzes und erst dann öffnet sich dessen Anzeige.
 
-Am Pumpensteg spiegeln sich Geländer, Rohre und Leuchten im bewegten Wasser. Die Schatten im Schacht folgen der Kabine und ihren Gittern. Im Wartungstrakt und im Kühlkreislauf verbinden Flansche und Halterungen die Leitungen mit Pumpen, Wänden und Decke. Das Beobachtungspult fasst die Monitore in einem gemeinsamen Gehäuse zusammen. Schatten und Spiegelungen sind bereits in den Filmaufnahmen berechnet.
+Am Pumpensteg spiegeln sich Geländer, Rohre und Leuchten im bewegten Wasser. Die Schatten im Schacht folgen der Kabine und ihren Gittern. Im Wartungstrakt und im Kühlkreislauf verbinden Flansche und Halterungen die Leitungen mit Pumpen, Wänden und Decke. Das Beobachtungspult fasst die Monitore in einem gemeinsamen Gehäuse zusammen. Schatten und Spiegelungen sind bereits in den Filmaufnahmen berechnet. Die Aufnahmen der Anlage verwenden gefilterte Materialdetails und einen auf Innenräume abgestimmten Tiefenbereich, damit Wände und feine Kanten beim Gehen ruhiger bleiben.
 
 Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Im Van spiegeln sich Canyon und Straße. Die Instrumente reagieren auf die Fahrt. Tore, Türen und Geräte sind räumlich ausmodelliert. Unter Tage streut das Licht an den Leuchten. Die Kamera stellt bei Nahaufnahmen auf das Gerät scharf. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde.
 
@@ -69,6 +69,7 @@ Die Kamera folgt einer festen Regie. Untertitel und Messwerte liefern alle wicht
 - `gaeste/arizona-spiel.css`: neue Oberfläche und Gerätematerialien.
 - `gaeste/arizona-video.js` lädt einzelne MP4-Clips, betreut den Puffer und verbindet Kamerafahrten, Fehler und Filmzweige mit dem Spiel.
 - `vorschau/videotracking/produktion/` enthält Drehplan, lokale Renderbühne und den Medienexport. Für einen erneuten Render benötigt die Bühne die Modelldateien aus `Clavis-2.4-Nullmeile-3D.zip`.
+- `vorschau/videotracking/src/druckschleuse-wege.py` erweitert die gepackte Druckschleusen-Szene für Lift und Laufwege.
 - `gaeste/arizona-film-szenen.js` kalibriert die Gerätepunkte und beweglichen Regionen pro Einstellung.
 - `gaeste/arizona-film-bilder.js` enthält die lokalen WebP-Kulissen und zusätzlichen Einstellungen.
 - `gaeste/arizona-klang.js`: Partitur mit wechselnder Rhythmik, hallende Bronze- und Trommelklänge und Raumgeräusche.
