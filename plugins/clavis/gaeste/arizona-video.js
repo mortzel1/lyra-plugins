@@ -32,28 +32,35 @@
         return promise;
     }
 
-    // Lyra allows local image sequences in its plugin view without a media element.
+    // Lyra's plugin view allows animated images. Keep prefetched data compressed
+    // and only start a decoder when its shot is about to be shown.
     function bildsteuerung(clip) {
         const view = Clavis.el('div', { class: 'az-video-clip az-video-images' });
-        const cover = Clavis.el('canvas');
-        const motion = Clavis.el('img', { alt: '', hidden: true });
+        const cover = Clavis.el('canvas', { hidden:true });
+        const motion = Clavis.el('img', { alt:'', hidden:true });
         view.append(cover, motion);
-        let source = '', first = null, ready = false, running = false, ended = false;
-        let start = null;
-        let timer = null, phase = 0, started = 0, take = 0, generation = 0;
+        let source = '', running = false, ended = false;
+        let pending = null, timer = null, phase = 0, started = 0, take = 0;
 
         function currentTime() {
             return running ? Math.min(clip.seconds, (performance.now() - started) / 1000) : phase;
         }
-        function malen(canvas, image) {
-            const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
-            if (!width || !height) return false;
+        function settle(ok) {
+            pending?.resolve(ok);
+            pending = null;
+        }
+        function stopDecoder() {
+            motion.onload = motion.onerror = null;
+            motion.hidden = true;
+            motion.removeAttribute('src');
+        }
+        function still() {
+            if (!motion.naturalWidth || !motion.naturalHeight) return false;
+            cover.width = motion.naturalWidth;
+            cover.height = motion.naturalHeight;
             try {
-                if (canvas.width !== width || canvas.height !== height) {
-                    canvas.width = width;
-                    canvas.height = height;
-                }
-                canvas.getContext('2d').drawImage(image, 0, 0);
+                cover.getContext('2d').drawImage(motion, 0, 0);
+                cover.hidden = false;
                 return true;
             } catch (_) {
                 return false;
@@ -63,99 +70,78 @@
             phase = currentTime();
             clearTimeout(timer);
             running = false;
-            start?.resolve();
-            start = null;
-            motion.onload = motion.onerror = null;
+            settle(false);
             if (ended) return;
-            if (!motion.hidden) malen(cover, motion);
-            motion.hidden = true;
+            if (!motion.hidden) still();
+            stopDecoder();
+        }
+        function park() {
+            clearTimeout(timer);
+            settle(false);
+            stopDecoder();
+            cover.hidden = true;
+            cover.width = cover.height = 0;
+            running = ended = false;
+            phase = 0;
+        }
+        function decode(animate) {
+            if (pending) return pending.promise;
+            if (!source) return Promise.resolve(false);
+            let resolve;
+            const promise = new Promise(done => { resolve = done; });
+            pending = { resolve, promise };
+            motion.onload = () => {
+                if (!pending) return;
+                clearTimeout(timer);
+                if (!animate) {
+                    const ok = still();
+                    stopDecoder();
+                    settle(ok);
+                    return;
+                }
+                running = true;
+                phase = 0;
+                started = performance.now();
+                motion.hidden = false;
+                cover.hidden = true;
+                if (!view.loop) {
+                    timer = setTimeout(() => {
+                        ended = true;
+                        running = false;
+                        phase = clip.seconds;
+                        view.dispatchEvent(new Event('ended'));
+                    }, clip.seconds * 1000);
+                }
+                settle(true);
+            };
+            const abort = () => {
+                clearTimeout(timer);
+                stopDecoder();
+                settle(false);
+                view.dispatchEvent(new Event('error'));
+            };
+            motion.onerror = abort;
+            timer = setTimeout(abort, 5000);
+            motion.src = source + '#aufnahme-' + ++take;
+            return promise;
         }
 
         Object.assign(view, {
             loop: false,
             setFilm(url) {
                 source = url;
-                const current = ++generation;
-                const preloader = new Image();
-                preloader.onload = () => {
-                    if (generation !== current) return;
-                    first = document.createElement('canvas');
-                    if (!malen(first, preloader) || !malen(cover, first)) {
-                        view.dispatchEvent(new Event('error'));
-                        return;
-                    }
-                    ready = true;
-                    view.dispatchEvent(new Event('loadeddata'));
-                };
-                preloader.onerror = () => {
-                    if (generation === current) view.dispatchEvent(new Event('error'));
-                };
-                preloader.src = url;
+                view.dispatchEvent(new Event('loadeddata'));
             },
-            load() {
-                generation++;
-                pause();
-                cover.width = cover.height = 0;
-                motion.hidden = true;
-                motion.removeAttribute('src');
-                source = '';
-                first = null;
-                phase = 0;
-                ready = ended = false;
-            },
+            load() { park(); source = ''; },
             pause,
-            play() {
-                if (start) return start.promise;
-                if (!ready || running || ended) return Promise.resolve();
-                let resolve;
-                const promise = new Promise(done => { resolve = done; });
-                start = { resolve, promise };
-                motion.onload = () => {
-                    if (!start) return;
-                    clearTimeout(timer);
-                    start.resolve();
-                    start = null;
-                    running = true;
-                    phase = 0;
-                    started = performance.now();
-                    motion.hidden = false;
-                    if (!view.loop) {
-                        timer = setTimeout(() => {
-                            ended = true;
-                            running = false;
-                            phase = clip.seconds;
-                            // The last real animation image stays above the cover.
-                            view.dispatchEvent(new Event('ended'));
-                        }, clip.seconds * 1000);
-                    }
-                };
-                const abort = () => {
-                    clearTimeout(timer);
-                    motion.onload = motion.onerror = null;
-                    start?.resolve();
-                    start = null;
-                    ended = true;
-                    view.dispatchEvent(new Event('error'));
-                };
-                motion.onerror = abort;
-                timer = setTimeout(abort, 5000);
-                motion.src = source + '#aufnahme-' + ++take;
-                return promise;
-            }
+            park,
+            still: () => cover.hidden ? decode(false) : Promise.resolve(true),
+            play: () => running || ended ? Promise.resolve(true) : decode(true)
         });
         Object.defineProperties(view, {
             paused:{get() { return !running; }},
             ended:{get() { return ended; }},
-            currentTime:{
-                get: currentTime,
-                set() {
-                    pause();
-                    motion.hidden = true;
-                    phase = 0;
-                    ended = false;
-                    if (first) malen(cover, first);
-                }
-            }
+            currentTime:{get: currentTime, set: park}
         });
         return view;
     }
@@ -250,7 +236,6 @@
                 clearTimeout(timeout);
                 video.removeEventListener('loadeddata', ready);
                 video.removeEventListener('error', unavailable);
-                if (!available) slot.unavailable = true;
                 finish(available);
             }
             const ready = () => settle(true), unavailable = () => settle(false);
@@ -307,24 +292,35 @@
                 notzeiger.style.transform = 'translate(-50%, -100%) rotate(' + (druck * 33.75 - 135) + 'deg)';
             }
         }
-        function playback() {
-            if (!current) return;
-            const slot = current;
+        async function playback(slot = current) {
+            if (!slot) return false;
             const video = slot.video;
             if (paused || reduced) video.pause();
             else if (!video.ended && video.paused) {
-                slot.playbackFailed = false;
-                return video.play().catch(error => {
-                    if (error?.name === 'AbortError') return;
-                    slot.playbackFailed = true;
-                    video.dispatchEvent(new Event('error'));
-                });
+                try { return (await video.play()) !== false; }
+                catch (error) {
+                    if (error?.name !== 'AbortError') video.dispatchEvent(new Event('error'));
+                    return false;
+                }
             }
+            return true;
+        }
+        function benachrichtigeLadefehler(next) {
+            failed = !current || current === next;
+            if (!informed) {
+                beiStatus('Eine Filmaufnahme konnte nicht geladen werden. Die Bedienfelder bleiben verfügbar.');
+                informed = true;
+            }
+            if (current === next) current = null;
+            if (!current) poster.src = posters[clips[next.id].poster];
+            clearSlot(next);
         }
 
         async function display(id, { loop = false, restart = false } = {}) {
             const token = ++sequence;
             wartenAufFilm?.();
+            const abandoned = slots.get(wanted);
+            if (images && abandoned && abandoned !== current && abandoned.id !== id) abandoned.video.park();
             wanted = id;
             const next = prepare(id);
             if (!next) return null;
@@ -332,18 +328,40 @@
             const available = await next.ready;
             if (token !== sequence || dead) return null;
             if (!available) {
-                failed = !current;
-                if (!informed) {
-                    beiStatus('Eine Filmaufnahme konnte nicht geladen werden. Die Bedienfelder bleiben verfügbar.');
-                    informed = true;
-                }
-                if (!current) poster.src = posters[clips[id].poster];
-                clearSlot(next);
+                benachrichtigeLadefehler(next);
                 return null;
             }
+            next.video.loop = loop;
+            if (next.video.currentTime > .015 || next.video.ended) next.video.currentTime = 0;
+            const started = paused || reduced ? !images || await next.video.still() : await playback(next);
+            if (token !== sequence || dead) {
+                if (!dead && images && current !== next && wanted !== id) next.video.park();
+                return null;
+            }
+            if (!started) {
+                benachrichtigeLadefehler(next);
+                return null;
+            }
+            if (paused || reduced) next.video.pause();
             failed = false;
             const old = current;
-            if (!images || old === next) old?.video.pause();
+            current = next;
+            next.video.style.zIndex = '2';
+            next.video.classList.add('visible');
+            root.dataset.clip = id;
+            rotateDial();
+            notdruck(druck);
+            decorate();
+            if (images) {
+                if (old && old !== next) {
+                    old.video.classList.remove('visible');
+                    old.video.style.zIndex = '';
+                    old.video.park();
+                }
+                prune();
+                return next;
+            }
+            if (old !== next) old?.video.pause();
             if (previous && previous !== next && previous !== old) {
                 previous.video.pause();
                 previous.video.classList.remove('visible');
@@ -351,16 +369,6 @@
             }
             previous = old === next ? null : old;
             if (previous) previous.video.style.zIndex = '1';
-            current = next;
-            next.video.loop = loop;
-            if (next.video.currentTime > .015 || next.video.ended) next.video.currentTime = 0;
-            next.video.style.zIndex = '2';
-            next.video.classList.add('visible');
-            root.dataset.clip = id;
-            const start = paused || reduced ? null : playback();
-            rotateDial();
-            notdruck(druck);
-            decorate();
             if (previous) {
                 const outgoing = previous;
                 setTimeout(() => {
@@ -373,12 +381,11 @@
                     prune();
                 }, 185);
             }
-            await start;
-            return token === sequence && !dead ? next : null;
+            return next;
         }
         function waitForEnd(slot, resume) {
             const video = slot?.video;
-            if (!video || slot.playbackFailed || video.ended || reduced) { resume(); return; }
+            if (!video || video.ended || reduced) { resume(); return; }
             const finish = () => {
                 video.removeEventListener('ended', finish);
                 video.removeEventListener('error', finish);

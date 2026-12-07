@@ -1,4 +1,4 @@
-# NULLMEILE · Protokoll JANUS — Clavis 2.5.8
+# NULLMEILE · Protokoll JANUS — Clavis 2.5.9
 
 Hochwasser hat die Brücke unterspült. Auf der ausgeschilderten Umleitung über Service Road 9 hört ihr im Autoradio einen Schlag. Einen Augenblick später reißt der Vorderreifen. Unten in der Schlucht gibt es keinen Mobilfunkempfang. Die öffentliche Rufsäule N9 ist die einzige Verbindung. Erst als ihr den Rufknopf drückt, leuchtet im Quarantänetrakt die Rufleuchte. Nika Voss, die diensthabende Technikerin von ASTER, nimmt ab.
 
@@ -6,7 +6,7 @@ ASTER wollte mit einer Bohrkernprobe Vorzeichen von Gesteinsbrüchen messen. Der
 
 ## In Lyra spielen
 
-Öffne **Plugins → Meine Plugins → Clavis** und aktualisiere in der Detailansicht auf **2.5.8**. Im Testlauf lassen sich alle 22 Schauplätze allein ansehen.
+Öffne **Plugins → Meine Plugins → Clavis** und aktualisiere in der Detailansicht auf **2.5.9**. Im Testlauf lassen sich alle 22 Schauplätze allein ansehen.
 
 ## Allein oder gemeinsam beginnen
 
@@ -26,7 +26,11 @@ Im eigenen Liftschacht folgt die Kamera der Kabine bis zum unteren Absatz. Erst 
 
 Am Pumpensteg spiegeln sich Geländer, Rohre und Leuchten im bewegten Wasser. Die Schatten im Schacht folgen der Kabine und ihren Gittern. Im Wartungstrakt und im Kühlkreislauf verbinden Flansche und Halterungen die Leitungen mit Pumpen, Wänden und Decke. Das Beobachtungspult fasst die Monitore in einem gemeinsamen Gehäuse zusammen. Schatten und Spiegelungen sind bereits in den Filmaufnahmen berechnet. Die Aufnahmen der Anlage verwenden gefilterte Materialdetails und einen auf Innenräume abgestimmten Tiefenbereich, damit Wände und feine Kanten beim Gehen ruhiger bleiben.
 
-Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Im Van spiegeln sich Canyon und Straße. Die Instrumente reagieren auf die Fahrt. Tore, Türen und Geräte sind räumlich ausmodelliert. Unter Tage streut das Licht an den Leuchten. Die Kamera stellt bei Nahaufnahmen auf das Gerät scharf. Der Player lädt erreichbare Folgeclips vor und hält das vorherige Bild bis zur Überblendung fest. Alle Aufnahmen laufen mit 24 Bildern pro Sekunde.
+Die Druckschleuse verwendet die Blender-Aufnahmen und Manometerstellungen der Spielprobe. Im Van spiegeln sich Canyon und Straße. Die Instrumente reagieren auf die Fahrt. Tore, Türen und Geräte sind räumlich ausmodelliert. Unter Tage streut das Licht an den Leuchten. Die Kamera stellt bei Nahaufnahmen auf das Gerät scharf.
+
+Im Canyon stammen die Oberflächen von Asphalt, Fels, Schotter und Beton aus fotografischen Materialien. Der HDR-Himmel leuchtet den Canyon aus. Van und Stromleitungen werfen Schatten aus ihrer 3D-Geometrie. Der Lack hat einen eigenen Klarlack und das Seitenfenster eine sichtbare Fassung. Am Pumpensteg folgen Wasser und Reflexionen der Strömung. Auf dem Beobachtungsplatz führen Leitungen zu den Messgeräten.
+
+43 Aufnahmen des Roadtrips, des Pumpenstegs, der Turbinenhalle und des Beobachtungsraums laufen mit 30 Bildern pro Sekunde. Der Player lädt geplante Folgeclips komprimiert vor und zeigt den neuen Clip nach dem Dekodieren des Startbilds an. Die neuen Schleifen setzen nach dem letzten Bild unmittelbar bei ihrer ersten Bewegungsphase fort.
 
 In der Funkwarte nutzen Laufweg, Schott, Drucktafel und beide Ausgänge dieselbe Blender-Kulisse. Das Manometer im Bild zeigt den aktuellen Druck. Die Kontrollleuchte wirft rotes Licht auf die Tür. Im Beobachtungsraum tragen Schienen und Halterungen den optischen Messaufbau. Neu aufgenommene Schleifen korrigieren den Beleuchtungssprung unter anderem am Sensorsteg, im Archiv und in der Gegenstromhalle.
 

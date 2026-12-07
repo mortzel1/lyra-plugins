@@ -157,9 +157,10 @@
 .az2-live-contact strong { margin-inline-start:auto; color:#dfb983; font-size:16px }
 @media (max-width:480px) { .az2-absorber-bank { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 
-/* Each animated AVIF has a decoded cover while WebKit swaps image resources. */
+/* Swap the source after the new shot is ready. Adjacent clips share a single cut. */
+.az-video-images { transition:none }
 .az-video-images>img,.az-video-images>canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:fill }
-.az-video-images>img[hidden] { display:none }
+.az-video-images>[hidden] { display:none }
 .az2-emergency-meter {
     --druck:95%;
     display:grid; gap:4px; padding:6px 8px; border:1px solid #6a796d;
