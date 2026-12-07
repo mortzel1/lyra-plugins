@@ -126,6 +126,17 @@
 .az2-emergency-state strong { color:#ffb694; font-size:22px; font-variant-numeric:tabular-nums }
 .az2-button.az2-emergency-lever { border-color:#c4906e; box-shadow:0 3px 1px #351c15,inset 0 1px #f0bf94; transition:transform .12s,background .2s }
 .az2-button.az2-emergency-lever:active { transform:translateY(3px) }
+.az2-schottwahl-offen .az2-goal { visibility:hidden }
+.az2-scrim.az2-schottwahl {
+    align-items:flex-end; justify-content:flex-start; backdrop-filter:none;
+    background:linear-gradient(90deg,#03090eba,transparent 64%);
+}
+.az2-schottwahl .az2-drawer { width:min(418px,100%); padding:16px 18px; max-height:calc(100% - 68px) }
+.az2-schottwahl .az2-drawer h2 { font-size:clamp(19px,2.1vw,25px) }
+.az2-schottwahl .az2-votes { margin:12px 0 }
+.az2-schottwahl .az2-vote { padding:10px 12px }
+.az2-schottwahl .az2-vote>span { gap:4px }
+@media (max-width:600px) { .az2-scrim.az2-schottwahl { padding:14px } }
 
 .az2-absorber-tests { display:grid; gap:5px }
 .az2-absorber-tests>div { display:grid; gap:3px; padding:7px 10px; background:#0a1c20; border-inline-start:2px solid #6f9e94 }
@@ -145,3 +156,22 @@
 .az2-live-contact[data-live=an] i { background:#a1e99e; box-shadow:0 0 8px #8df38a }
 .az2-live-contact strong { margin-inline-start:auto; color:#dfb983; font-size:16px }
 @media (max-width:480px) { .az2-absorber-bank { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+
+/* Each animated AVIF has a decoded cover while WebKit swaps image resources. */
+.az-video-images>img,.az-video-images>canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:fill }
+.az-video-images>img[hidden] { display:none }
+.az2-emergency-meter {
+    --druck:95%;
+    display:grid; gap:4px; padding:6px 8px; border:1px solid #6a796d;
+    border-radius:3px; background:#0b1413; color:#d5c6a9; font:11px/1.35 ui-monospace,monospace;
+}
+.az2-emergency-scale { height:8px; position:relative; background:#384a43; box-shadow:inset 0 1px 3px #010817 }
+.az2-emergency-band { position:absolute; inset:0 auto 0 26%; width:18%; background:#4d8c6c }
+.az2-emergency-pointer { position:absolute; inset:-2px auto -2px var(--druck); width:3px; background:#e8c19a; transition:left .11s linear }
+.az2-emergency-meter[data-gruen="an"] .az2-emergency-reading { color:#b5edbf }
+.az2-emergency-meter[data-gruen="an"] .az2-emergency-pointer { background:#e8ffe9 }
+.az-video-druckzeiger {
+    position:absolute; z-index:4; width:max(2px,.21%); background:linear-gradient(90deg,#251811,#923f2c 55%,#261914);
+    border-radius:45% 45% 15% 15%; box-shadow:0 1px 1px #21191388; transform-origin:50% 100%;
+    pointer-events:none; transition:transform .11s linear;
+}

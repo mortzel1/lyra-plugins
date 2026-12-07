@@ -1,12 +1,12 @@
-# Clavis 2.3.0
+# Clavis 2.5.8
 
-**NULLMEILE wurde für Clavis 2.3 neu inszeniert.** Die Route durch Arizona führt über zwanzig fotorealistisch gestaltete Schauplätze. Räumliche Kamerabewegungen, anklickbare Objekte und separat animierte Maschinen zeigen, wie die Welt auf deine Entscheidungen reagiert. Spiel allein mit Nika am zweiten Messplatz oder mit zwei bis acht Personen. **[NULLMEILE.md](NULLMEILE.md)**
+**NULLMEILE in Clavis 2.5.8.** Im ASTER-Labor eskaliert ein Experiment, das Ereignisse vor ihrem Eintritt aufzeichnet. In der neu inszenierten Funkwarte reagiert ein Schutzschott auf den Versuch. Solo oder im Team bedient ihr den Druckablass und öffnet die Riegel im richtigen Moment. Die Nachhallkammer kommt auf Schwer und Experte hinzu, das Relaiswerk im Mehrspielermodus.
 
 **Alle Räume zentral in Clavis.** Der Bankraub „Die Schwarze Reserve“ gehört jetzt vollständig zur gleichen Installation. Neu ist **NACHTAKTE**, ein eigener Spielbereich für nichtlineare Kriminalermittlungen.
 
 ## Spielen
 
-Clavis im normalen Lyra-Plugin-Katalog auf **2.3.0** aktualisieren. Im Hauptmenü stehen zwei Bereiche bereit:
+Aktualisiere Clavis im normalen Lyra-Plugin-Katalog auf **2.5.8**. Im Hauptmenü stehen zwei Bereiche bereit.
 
 | Bereich | Enthaltene Abenteuer |
 |---|---|

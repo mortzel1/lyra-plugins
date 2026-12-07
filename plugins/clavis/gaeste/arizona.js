@@ -30,6 +30,7 @@
         const aufgabe = () => aufgaben()[Math.min(a().stage, aufgaben().length - 1)];
         const spectator = () => z.state?.phase === 'spiel' && !a().roster.some(p => p.id === ich.id);
         const clock = () => Math.max(0, z.rest - (z.state?.phase === 'spiel' && !a().pausen.length && !z.end ? Date.now() - z.stamp : 0));
+        const spielzeit = () => (a().uhr || 0) + (a().pausen.length || z.end ? 0 : Date.now() - z.stamp);
         const pulse = () => Math.max(0, (g()?.bis || 0) - (a().serverZeit + Date.now() - z.stamp));
         const b = (text, f, cls = '', attrs = {}) => h('button', { type: 'button', class: 'az2-button ' + cls, onclick: f, ...attrs }, text);
         const tag = t => h('span', { class: 'az2-eyebrow' }, t);
@@ -80,10 +81,16 @@
             marker?.remove();
             marker = null;
             welt?.hotspot(null);
-            if (!welt?.verfuegbar || z.scene || z.end || z.busy || z.mode!=='welt' || a().pausen.length || a().vote || a().zwischenfall || spectator()) return;
+            if (!welt?.verfuegbar || z.scene || z.end || z.busy || z.mode!=='welt' || a().pausen.length || a().vote || spectator()) return;
             const step = a().prolog?.schritt;
             let text, select;
-            if (step === 'reifen' || (step === 'weg' && z.ort==='zugang') || (step === 'ruf' && z.ort==='mast')) {
+            if (a().zwischenfall) {
+                const lever = welt.notdruck && hud.querySelector('.az2-emergency-lever');
+                if (lever && !lever.disabled) {
+                    text = 'Bedienhebel am Schott';
+                    select = () => lever.click();
+                }
+            } else if (step === 'reifen' || (step === 'weg' && z.ort==='zugang') || (step === 'ruf' && z.ort==='mast')) {
                 text=OPENING[step][2]; select=()=>opening(step);
             } else if (step === 'fertig' && aufgaben()[a().stage]?.ort===z.ort && (Clavis.ArizonaVideoWelt || Clavis.ArizonaFilmwelt)?.geraet(z.ort)) {
                 text='Messgerät ablesen'; select=openInstrument;
@@ -128,17 +135,37 @@
         function objective() {
             const alarm = a().zwischenfall;
             if (alarm) {
-                const own = alarm.bereit.includes(ich.id);
+                const timed = alarm.entlastung !== undefined;
+                const own = alarm.bereit.includes(ich.id), all = timed && alarm.bereit.length === a().roster.length;
+                const release = alarm.entlastung, locked = release?.riegel.includes(ich.id);
+                const [action, label, disabled, sound] = release
+                    ? ['arizona_riegel', locked ? 'Riegel gelöst' : 'Riegel lösen', locked, 'taktanschlag']
+                    : all ? ['arizona_entlasten', 'Ablass öffnen', false, 'druckablass']
+                    : ['arizona_nothebel', own ? 'Nothebel eingerastet' : 'Nothebel einrasten', own, 'taktanschlag'];
+                const status = release ? release.riegel.length + '/' + a().roster.length + ' Riegel gelöst' :
+                    alarm.bereit.length + '/' + a().roster.length + ' Nothebel eingerastet';
                 return h('div', { class: 'az2-goal az2-emergency', role: 'region', 'aria-label': 'Notbetrieb' },
-                    tag('SCHUTZKREIS · MANUELLER BETRIEB'), h('h2', {}, 'Die Warte verriegelt.'),
-                    h('p', {}, a().solo ? 'Raste den lokalen Nothebel ein. Der innere Kontakt schließt mit.' : 'Jeder Platz hat einen Nothebel. Rastet alle ein, bevor der automatische Ausgleich anspringt.'),
-                    h('div', { class: 'az2-emergency-state' }, h('span', {}, alarm.bereit.length + '/' + a().roster.length + ' Nothebel eingerastet'),
+                    tag('FUNKWARTE B · SCHOTTVERRIEGELUNG'), h('h2', {}, 'Druck am Schott'),
+                    h('p', {}, release ? 'Der Druck fällt. Löst eure Riegel, sobald das Manometer den grünen Bereich erreicht.'
+                        : all ? 'Die Hebel halten. Öffne den Ablass und beobachte den Zeiger.'
+                            : a().solo ? 'Raste deinen Nothebel ein. Die Hausleitung hält den inneren Kontakt.'
+                                : timed ? 'Rastet eure Nothebel ein, damit ihr gemeinsam den Gegendruck ablassen könnt.'
+                                    : 'Jeder Platz muss seinen Nothebel einrasten.'),
+                    timed ? h('div', { class: 'az2-emergency-meter', 'data-druckmesser': 'true' },
+                        h('div', { class: 'az2-emergency-scale', 'aria-hidden': 'true' },
+                            h('span', { class: 'az2-emergency-band' }), h('span', { class: 'az2-emergency-pointer' })),
+                        h('span', { class: 'az2-emergency-reading' }, '7,6 bar')) : null,
+                    h('div', { class: 'az2-emergency-state' }, h('span', {}, status),
                         alarm.zielRest === null ? null : h('strong', { 'data-emergency-clock': 'true' }, time(clock() - alarm.zielRest))),
-                    b(own ? 'Nothebel eingerastet' : 'Nothebel einrasten', async () => {
-                        cue('taktanschlag');
-                        const r = await request({ typ: 'arizona_nothebel' });
+                    b(label, async () => {
+                        if (z.notbetriebSendet) return;
+                        z.notbetriebSendet = true;
+                        cue(sound);
+                        const r = await request({ typ: action });
+                        z.notbetriebSendet = false;
                         if (!r.richtig) toast(r.info);
-                    }, 'primary az2-emergency-lever', { disabled: own || spectator() }));
+                    }, 'primary az2-emergency-lever', { disabled: disabled || spectator() }),
+                    a().testlauf && timed ? b('Notbetrieb überspringen', () => request({ typ: 'arizona_notbetrieb_test' }), 'quiet az2-skip') : null);
             }
             const step = a().prolog?.schritt || 'fertig';
             if (step !== 'fertig') {
@@ -233,7 +260,9 @@
             const sig = JSON.stringify([a().stage, a().prolog, a().gruppen, a().wahl, a().roster, a().pausen, a().vote, a().zwischenfall, z.priv?.daten, z.ort, z.mode]);
             if (force || sig !== z.sig) {
                 z.sig = sig;
+                const focusedLever = document.activeElement?.classList.contains('az2-emergency-lever');
                 hud.replaceChildren(header(), z.mode === 'welt' ? objective() : h('div', { class: 'az2-instruction' }, tag(mine()?.p?.rollen[mine()?.rolle] || 'BEDIENPLATZ'), h('p', {}, z.mode === 'lesen' ? (a().solo ? 'Lies deine Anzeige ab und gleiche sie über die Hausleitung mit Nika ab.' : 'Lies deine Anzeige ab und gib die Information im Team weiter.') : 'Stelle deinen eigenen Bedienplatz ein. Bestätige erst nach dem Abgleich.')));
+                if (focusedLever && !a().pausen.length) hud.querySelector('.az2-emergency-lever:not(:disabled)')?.focus();
                 el.dataset.instrument = z.mode;
                 showMarker();
                 if (z.mode !== 'welt')
@@ -611,8 +640,17 @@
         }
         else
             cue('klick'); drawInstrument(); }
-        function drawer(title, body, kind = 'document') { previousFocus = document.activeElement; z.modal = kind; overlay.replaceChildren(h('div', { class: 'az2-scrim' }, h('section', { class: 'az2-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: -1 }, h('header', {}, h('h2', {}, title), b('×', closeDrawer, 'quiet', { 'aria-label': 'Dialog schließen' })), body))); overlay.querySelector('section')?.focus({ preventScroll: true }); }
-        function closeDrawer() { overlay.replaceChildren(); z.modal = null; if (previousFocus?.isConnected)
+        function drawer(title, body, kind = 'document') {
+            previousFocus = document.activeElement;
+            z.modal = kind;
+            const schottwahl = kind === 'vote' && z.ort === 'funkwarte';
+            el.classList.toggle('az2-schottwahl-offen', schottwahl);
+            overlay.replaceChildren(h('div', { class: 'az2-scrim' + (schottwahl ? ' az2-schottwahl' : '') },
+                h('section', { class: 'az2-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: -1 },
+                    h('header', {}, h('h2', {}, title), b('×', closeDrawer, 'quiet', { 'aria-label': 'Dialog schließen' })), body)));
+            overlay.querySelector('section')?.focus({ preventScroll: true });
+        }
+        function closeDrawer() { overlay.replaceChildren(); el.classList.remove('az2-schottwahl-offen'); z.modal = null; if (previousFocus?.isConnected)
             previousFocus.focus({ preventScroll: true }); }
         function help() { const group = g(); if (!group)
             return; drawer('Der nächste hilfreiche Schritt', h('div', { class: 'az2-help' }, h('p', {}, mine().p.anleitung), group.hinweise.length ? h('p', { class: 'az2-hint' }, group.hinweise.at(-1)) : h('p', {}, 'Beginnt mit euren getrennten Messanzeigen. Nennt genau, was ihr seht; keine Person besitzt alle Informationen.'), group.hinweise.length < 3 ? b('Nächster Teamhinweis · −' + z.room.hinweisKosten + ' s', async () => { const r = await request({ typ: 'arizona_hinweis', gruppe: group.id, rev: z.priv.rev, index: group.hinweise.length }); if (!r.richtig)
@@ -681,10 +719,19 @@
                 drawShot();
             else
                 ackFilm(); };
-            const pauseButton = b('Ⅱ', () => { z.filmPaused = !z.filmPaused; welt?.pause(z.filmPaused); clear(filmTimer); if (z.filmPaused) {
+            const pauseButton = b('Ⅱ', () => {
+                if (z.filmPaused && welt?.startetEinstellungNeu) {
+                    drawShot();
+                    return;
+                }
+                z.filmPaused = !z.filmPaused; welt?.pause(z.filmPaused); clear(filmTimer); if (z.filmPaused) {
                 if (shotStart !== null) shotLeft = Math.max(0, shotLeft - (Date.now() - shotStart));
                 shotStart = null;
                 pauseButton.textContent = '▶';
+                if (welt?.startetEinstellungNeu) {
+                    pauseButton.title = 'Einstellung erneut abspielen';
+                    pauseButton.setAttribute('aria-label', pauseButton.title);
+                }
             }
             else {
                 pauseButton.textContent = 'Ⅱ';
@@ -820,6 +867,13 @@
                 }
                 render();
                 if (!previousAlarm && a().zwischenfall) cue('schutzalarm');
+                if (previousAlarm && a().zwischenfall?.stoesse > previousAlarm.stoesse) {
+                    cue('druckstoss');
+                    if (prefs.bewegung) hud.querySelector('.az2-emergency-meter')?.animate?.([
+                        { boxShadow: 'inset 0 0 12px #fb7549bd', borderColor: '#f49e77' },
+                        { boxShadow: 'inset 0 0 0 #fb754900', borderColor: '#6a796d' }
+                    ], 540);
+                }
                 if (teamFault) {
                     if (group.stoerung?.effekt === 'membran' && z.ort === 'schleuse')
                         detailfilm('janus-einlass', 'NEBENABZUG · DRUCKAUSGLEICH', 'membran');
@@ -832,7 +886,14 @@
                 if (!a().scene && phase === 'spiel' && !z.end) {
                     for (const key of ['nika', 'daten']) {
                         const choice = a().wahl?.[key];
-                        if (choice && choice !== oldChoices[key]) welt?.wahl?.(key, choice);
+                        if (choice && choice !== oldChoices[key]) {
+                            if (z.ort === 'funkwarte') {
+                                cue(choice === 'loeschen' ? 'bandsprung' : 'relais');
+                                toast({ retten: 'Der innere Übergang wird freigeschaltet.', halten: 'Die Quarantäne bleibt geschlossen.',
+                                    sichern: 'Die Originalspur wird getrennt aufgezeichnet.', loeschen: 'Der Puffer ist leer.' }[choice]);
+                            }
+                            else welt?.wahl?.(key, choice);
+                        }
                     }
                 }
                 if (z.modal === 'chat' && z.chatSig !== JSON.stringify([z.channel, z.channel === 'team' ? a().chat : mine()?.chat || []]))
@@ -929,10 +990,28 @@
             if (!el.isConnected) return destroy();
             for (const n of hud.querySelectorAll('[data-clock="true"]')) n.textContent = time(clock());
             for (const n of focus.querySelectorAll('[data-pulse="true"]')) n.textContent = time(pulse());
-            for (const n of hud.querySelectorAll('[data-emergency-clock="true"]')) n.textContent = time(clock() - a().zwischenfall?.zielRest);
+            const alarm = a().zwischenfall;
+            if (alarm) {
+                for (const n of hud.querySelectorAll('[data-emergency-clock="true"]')) n.textContent = time(clock() - alarm.zielRest);
+                const zeiger = hud.querySelector('[data-druckmesser="true"]');
+                const lauf = alarm.entlastung, jetzt = spielzeit();
+                const gruen = !!lauf && jetzt >= lauf.ab && jetzt <= lauf.bis;
+                const druck = !lauf ? 7.6 : jetzt < lauf.ab
+                    ? 7.6 - 4.1 * Math.max(0, jetzt - lauf.start) / (lauf.ab - lauf.start)
+                    : 3.5 - 1.4 * Math.min(1, (jetzt - lauf.ab) / (lauf.bis - lauf.ab));
+                if (zeiger) {
+                    zeiger.style.setProperty('--druck', (druck * 12.5) + '%');
+                    zeiger.dataset.gruen = gruen ? 'an' : 'aus';
+                    const reading = zeiger.querySelector('.az2-emergency-reading');
+                    const text = druck.toFixed(1).replace('.', ',') + ' bar' + (gruen ? ' · Riegel frei' : '');
+                    if (reading.textContent !== text) reading.textContent = text;
+                }
+                welt?.notdruck?.(druck);
+            }
+            else welt?.notdruck?.(null);
             const zeitdruck = a().testlauf ? 0 : 1 - clock() / ((z.room?.minuten || 72) * 60000);
             sound.spannung((a().stage || 0) * .076 + zeitdruck * .45 + Math.min(g()?.versuche || 0, 3) * .075);
-        }, 400);
+        }, 100);
         document.addEventListener('keydown', key);
         document.addEventListener('visibilitychange', visibility);
         window.addEventListener('pagehide', destroy);

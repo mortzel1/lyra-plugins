@@ -1,7 +1,7 @@
 {
   "kennung": "clavis",
   "name": "Clavis",
-  "version": "2.5.7",
+  "version": "2.5.8",
   "untertitel": "Escape Rooms und lebendige Ermittlungen – allein oder im Team",
   "kategorie": "lernen",
   "beschreibung": "Alle Abenteuer zentral in Clavis. NULLMEILE führt in das unterirdische ASTER-Labor mit neuem Versuchsablauf, mechanischen Geräten und filmischen Blindversuchen bei 24 Bildern pro Sekunde. Entscheidungen über den Stromkreis, die Originalaufnahmen und das Notnetz verändern den Einsatz. Allein mit Nika am zweiten Messplatz oder mit 2–8 echten Personen. Vier Premium-Escape-Rooms einschließlich Die Schwarze Reserve mit persönlichen Festnahmen und geschützter Pause. Neu: NACHTAKTE – ein eigenständiger Ermittlungsmodus. Im ersten Fall verschwindet eine Frau am Black Alder Trail nahe Los Angeles. Freie Recherche, Zeugen, Kameras, Sachspuren und eigene Hypothesen führen über mehrere Wege zu einer Wahrheit oder in überprüfbare Sackgassen. Allein oder mit 2–8 Personen, eigenen Standorten und gemeinsamer Fallakte. Dazu acht Standardräume und KI-Räume.",
@@ -37,6 +37,11 @@
     "Eigene Räume im Editor bauen"
   ],
   "neuerungen": {
+    "2.5.8": [
+      "Die Funkwarte hat eine durchgehende Kulisse mit eigenem Laufweg, beweglichem Schutzschott und zwei gefilmten Ausgängen.",
+      "Der Notbetrieb reagiert auf den Druck im Leitungssystem. Haltet die Sicherungen und stimmt euch beim Druckablass ab.",
+      "Neu aufgenommene Laborsequenzen korrigieren flackernde Schatten. Bei Szenenwechseln hält der Player das letzte Bild bis zum nächsten Schnitt."
+    ],
     "2.5.7": [
       "NULLMEILE stellt das Experiment JANUS in den Mittelpunkt. Prüft den Vorlauf am interaktiven Blindprüfstand und entscheidet über den getrennten Notruf.",
       "Das Relaiswerk erweitert die Teamroute. Auf Schwer und Experte öffnet sich die Nachhallkammer. Im Testlauf können alle 22 Schauplätze allein besucht werden.",

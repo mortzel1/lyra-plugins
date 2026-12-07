@@ -33,92 +33,127 @@
     }
 
     // Lyra allows local image sequences in its plugin view without a media element.
-    function bildfolge({ poster, seconds }) {
-        const image = Clavis.el('img', { class:'az-video-clip', alt:'' });
-        let source = '', loaded = false, running = false, finished = false;
-        let timer = null, phase = 0, currentTake = 0, started = 0, generation = 0;
-        function stopTime() {
-            if (running) phase = Math.min(seconds, phase + (performance.now() - started) / 1000);
-            clearTimeout(timer);
-            running = false;
+    function bildsteuerung(clip) {
+        const view = Clavis.el('div', { class: 'az-video-clip az-video-images' });
+        const cover = Clavis.el('canvas');
+        const motion = Clavis.el('img', { alt: '', hidden: true });
+        view.append(cover, motion);
+        let source = '', first = null, ready = false, running = false, ended = false;
+        let start = null;
+        let timer = null, phase = 0, started = 0, take = 0, generation = 0;
+
+        function currentTime() {
+            return running ? Math.min(clip.seconds, (performance.now() - started) / 1000) : phase;
         }
-        function still(frame = image) {
-            if (!frame.complete || !frame.naturalWidth) return poster;
+        function malen(canvas, image) {
+            const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+            if (!width || !height) return false;
             try {
-                const canvas = document.createElement('canvas');
-                canvas.width = frame.naturalWidth;
-                canvas.height = frame.naturalHeight;
-                canvas.getContext('2d').drawImage(frame, 0, 0);
-                return canvas.toDataURL('image/webp', .82);
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                }
+                canvas.getContext('2d').drawImage(image, 0, 0);
+                return true;
             } catch (_) {
-                return poster;
+                return false;
             }
         }
-        return Object.assign(image, {
-            loop:false,
+        function pause() {
+            phase = currentTime();
+            clearTimeout(timer);
+            running = false;
+            start?.resolve();
+            start = null;
+            motion.onload = motion.onerror = null;
+            if (ended) return;
+            if (!motion.hidden) malen(cover, motion);
+            motion.hidden = true;
+        }
+
+        Object.assign(view, {
+            loop: false,
             setFilm(url) {
                 source = url;
                 const current = ++generation;
                 const preloader = new Image();
                 preloader.onload = () => {
                     if (generation !== current) return;
-                    loaded = true;
-                    // A room poster can show the destination from a different angle.
-                    image.src = still(preloader);
-                    image.dispatchEvent(new Event('loadeddata'));
+                    first = document.createElement('canvas');
+                    if (!malen(first, preloader) || !malen(cover, first)) {
+                        view.dispatchEvent(new Event('error'));
+                        return;
+                    }
+                    ready = true;
+                    view.dispatchEvent(new Event('loadeddata'));
                 };
                 preloader.onerror = () => {
-                    if (generation === current) image.dispatchEvent(new Event('error'));
+                    if (generation === current) view.dispatchEvent(new Event('error'));
                 };
-                preloader.src = source;
+                preloader.src = url;
             },
             load() {
                 generation++;
-                stopTime();
+                pause();
+                cover.width = cover.height = 0;
+                motion.hidden = true;
+                motion.removeAttribute('src');
                 source = '';
-                loaded = false;
+                first = null;
                 phase = 0;
-                finished = false;
+                ready = ended = false;
             },
+            pause,
             play() {
-                if (!loaded || running || finished) return Promise.resolve();
-                // A new URL identity starts this shot from its first image.
-                image.src = source + '#aufnahme-' + ++currentTake;
-                running = true;
-                started = performance.now();
-                if (!image.loop) {
-                    timer = setTimeout(() => {
-                        stopTime();
-                        finished = true;
-                        phase = seconds;
-                        image.dispatchEvent(new Event('ended'));
-                    }, Math.max(0, seconds - phase) * 1000);
-                }
-                return Promise.resolve();
-            },
-            pause() {
-                if (!running) return;
-                stopTime();
-                image.src = still();
-            },
-            restartFilm() {
-                phase = 0;
-                finished = false;
-            },
-            getVideoState: () => ({ phase, running, finished })
+                if (start) return start.promise;
+                if (!ready || running || ended) return Promise.resolve();
+                let resolve;
+                const promise = new Promise(done => { resolve = done; });
+                start = { resolve, promise };
+                motion.onload = () => {
+                    if (!start) return;
+                    clearTimeout(timer);
+                    start.resolve();
+                    start = null;
+                    running = true;
+                    phase = 0;
+                    started = performance.now();
+                    motion.hidden = false;
+                    if (!view.loop) {
+                        timer = setTimeout(() => {
+                            ended = true;
+                            running = false;
+                            phase = clip.seconds;
+                            // The last real animation image stays above the cover.
+                            view.dispatchEvent(new Event('ended'));
+                        }, clip.seconds * 1000);
+                    }
+                };
+                const abort = () => {
+                    clearTimeout(timer);
+                    motion.onload = motion.onerror = null;
+                    start?.resolve();
+                    start = null;
+                    ended = true;
+                    view.dispatchEvent(new Event('error'));
+                };
+                motion.onerror = abort;
+                timer = setTimeout(abort, 5000);
+                motion.src = source + '#aufnahme-' + ++take;
+                return promise;
+            }
         });
-    }
-
-    function bildsteuerung(clip, poster) {
-        const view = bildfolge({poster, seconds:clip.seconds});
         Object.defineProperties(view, {
-            paused:{get() { return !view.getVideoState().running; }},
-            ended:{get() { return view.getVideoState().finished; }},
+            paused:{get() { return !running; }},
+            ended:{get() { return ended; }},
             currentTime:{
-                get() { return view.getVideoState().phase; },
+                get: currentTime,
                 set() {
-                    view.pause();
-                    view.restartFilm();
+                    pause();
+                    motion.hidden = true;
+                    phase = 0;
+                    ended = false;
+                    if (first) malen(cover, first);
                 }
             }
         });
@@ -133,6 +168,7 @@
         const layer = Clavis.el('div', { class: 'az-video-layer', 'aria-hidden': 'true' });
         const frame = Clavis.el('div', { class: 'az-video-frame' });
         const dial = Clavis.el('img', { class: 'az-video-dial', alt: '', hidden: true, draggable: false });
+        const notzeiger = Clavis.el('div', { class: 'az-video-druckzeiger', hidden: true, 'aria-hidden': 'true' });
         const flash = Clavis.el('div', { class: 'az-video-status' });
         const poster = Clavis.el('img', { class: 'az-video-poster', alt: '', draggable: false });
         const slots = new Map();
@@ -142,12 +178,12 @@
         let marker = null, allowed = new Set(ids.slice(0, 5)), wanted = null;
         let paused = false, reduced = false, scare = true, film = false, dead = false;
         let motion = false, sequence = 0, reaction = 0, dialValue = 0, informed = false, failed = false;
-        let stage = null, notbetrieb = null, route = ids;
+        let stage = null, notbetrieb = null, route = ids, wartenAufFilm = null, druck = null;
         function waiting(id) {
             const aktivesSchott = id === 'funkwarte' && notbetrieb;
             return aktivesSchott && clips[aktivesSchott] ? aktivesSchott : id + '-halt';
         }
-        frame.append(poster, dial);
+        frame.append(poster, dial, notzeiger);
         layer.append(frame, flash);
         root.append(layer);
 
@@ -196,7 +232,7 @@
             }
             const opened = clips[id];
             const video = images
-                ? bildsteuerung(opened, posters[opened.poster])
+                ? bildsteuerung(opened)
                 : Clavis.el('video', { class:'az-video-clip', muted:true, playsinline:true, preload:'auto' });
             video.dataset.clip = id;
             if (!images) {
@@ -259,15 +295,36 @@
             if (!dial.hidden) dial.src = src;
         }
         if (pressure) Object.assign(dial.style, pressure.box);
+        function notdruck(value) {
+            druck = value;
+            const meter = clips[current?.id]?.meter;
+            notzeiger.hidden = !meter || !Number.isFinite(druck);
+            if (!notzeiger.hidden) {
+                const [x,y,r] = meter;
+                notzeiger.style.left = x + '%';
+                notzeiger.style.top = y + '%';
+                notzeiger.style.height = r + '%';
+                notzeiger.style.transform = 'translate(-50%, -100%) rotate(' + (druck * 33.75 - 135) + 'deg)';
+            }
+        }
         function playback() {
             if (!current) return;
-            const video = current.video;
+            const slot = current;
+            const video = slot.video;
             if (paused || reduced) video.pause();
-            else if (!video.ended && video.paused) video.play().catch(() => {});
+            else if (!video.ended && video.paused) {
+                slot.playbackFailed = false;
+                return video.play().catch(error => {
+                    if (error?.name === 'AbortError') return;
+                    slot.playbackFailed = true;
+                    video.dispatchEvent(new Event('error'));
+                });
+            }
         }
 
         async function display(id, { loop = false, restart = false } = {}) {
             const token = ++sequence;
+            wartenAufFilm?.();
             wanted = id;
             const next = prepare(id);
             if (!next) return null;
@@ -286,8 +343,9 @@
             }
             failed = false;
             const old = current;
-            old?.video.pause();
+            if (!images || old === next) old?.video.pause();
             if (previous && previous !== next && previous !== old) {
+                previous.video.pause();
                 previous.video.classList.remove('visible');
                 previous.video.style.zIndex = '';
             }
@@ -299,8 +357,9 @@
             next.video.style.zIndex = '2';
             next.video.classList.add('visible');
             root.dataset.clip = id;
-            playback();
+            const start = paused || reduced ? null : playback();
             rotateDial();
+            notdruck(druck);
             decorate();
             if (previous) {
                 const outgoing = previous;
@@ -308,26 +367,27 @@
                     if (dead || current === outgoing) return;
                     outgoing.video.classList.remove('visible');
                     outgoing.video.style.zIndex = '';
+                    outgoing.video.pause();
                     if (outgoing.video.currentTime > .015 || outgoing.video.ended) outgoing.video.currentTime = 0;
                     if (previous === outgoing) previous = null;
                     prune();
                 }, 185);
             }
-            return next;
+            await start;
+            return token === sequence && !dead ? next : null;
         }
         function waitForEnd(slot, resume) {
             const video = slot?.video;
-            if (!video || video.ended || reduced) { resume(); return; }
-            let finished = false;
+            if (!video || slot.playbackFailed || video.ended || reduced) { resume(); return; }
             const finish = () => {
-                if (finished) return;
-                finished = true;
-                clearTimeout(timeout);
                 video.removeEventListener('ended', finish);
+                video.removeEventListener('error', finish);
+                if (wartenAufFilm === finish) wartenAufFilm = null;
                 resume();
             };
-            const timeout = setTimeout(finish, (clips[slot.id].seconds + 1.4) * 1000);
-            video.addEventListener('ended', finish, { once: true });
+            wartenAufFilm = finish;
+            video.addEventListener('ended', finish);
+            video.addEventListener('error', finish);
         }
         function idle() {
             const focus = detail && room + '-' + detail;
@@ -389,6 +449,7 @@
 
         return {
             get verfuegbar() { return !failed; },
+            get startetEinstellungNeu() { return images; },
             stand(state) {
                 allowed = new Set(state.freigegeben || []);
                 route = state.route || ids;
@@ -440,7 +501,8 @@
                 if (nextShot?.weg && !nextShot.einstiegImFilm) prepare(arrival(nextShot.ort));
                 prepare(filmKey(nextShot));
                 const lead = arrival(shot.ort);
-                if (shot.weg && !shot.einstiegImFilm && !reduced && !paused && clips[lead] && clips[lead].file !== clips[waiting(shot.ort)]?.file) {
+                if (shot.weg && !shot.einstiegImFilm && !reduced && !paused && clips[lead]
+                    && clips[lead].file !== clips[id]?.file && clips[lead].file !== clips[waiting(shot.ort)]?.file) {
                     prepare(id);
                     const entrance = await display(lead, { restart:true });
                     if (stamp !== reaction || dead) return null;
@@ -449,28 +511,17 @@
                 }
                 return display(clips[id] ? id : waiting(shot.ort), {
                     loop: !clips[id], restart: true
-                }).then(slot => {
-                    // A long caption may outlast a short action shot.
-                    const duration = clips[id]?.seconds;
-                    if (slot && duration > 0 && duration < (shot.dauer || 5) - 1.8) {
-                        const stamp = reaction;
-                        prepare(waiting(shot.ort));
-                        waitForEnd(slot, () => {
-                            if (film && !dead && reaction === stamp && !reduced && slot.video.ended) {
-                                display(waiting(shot.ort), { loop:true });
-                            }
-                        });
-                    }
-                    return slot;
                 });
             },
-            regieEnde() { reaction++; film = false; motion = false; },
+            regieEnde() { reaction++; film = false; motion = false; wartenAufFilm?.(); },
             detailfilm(id, started, ended) { return interrupt(id, true, started, ended); },
             wahl(key, value) {
+                if (room === 'funkwarte') return;
                 const id = { nika: 'beobachtung', daten: 'funkwarte' }[key];
                 if (id) interrupt(id + '-' + value);
             },
             anzeige() {},
+            notdruck,
             reaktion(value, error = false, data = {}) {
                 if (room === 'schleuse' && data.local && Number.isFinite(value)) {
                     dialValue = Math.min(16, Math.max(0, Math.round(value * 16)));
@@ -494,11 +545,13 @@
                 if (reduced === value) return;
                 reduced = value;
                 playback();
+                if (reduced) wartenAufFilm?.();
             },
             schreck(value) { scare = value; },
             aktiv() {},
             dispose() {
                 dead = true;
+                wartenAufFilm?.();
                 observer.disconnect();
                 slots.forEach(clearSlot);
                 layer.remove();

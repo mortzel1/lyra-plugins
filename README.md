@@ -10,7 +10,7 @@ installierst – von hier, aus dem neuesten Release:
 | **Arena** | 1.0.1 | Probeklausur unter echten Bedingungen |
 | **Argus** | 1.0.0 | Vertrags-Check mit belegten Zitaten |
 | **Byte** | 1.0.1 | Programmieraufgaben mit Tests – Python & Java |
-| **Clavis** | 2.5.7 | NULLMEILE mit bis zu 22 Schauplätzen, interaktivem Blindversuch und unterschiedlichen Routen für Solo und Team. Alle Premium-Räume und NACHTAKTE zentral |
+| **Clavis** | 2.5.8 | NULLMEILE mit neu inszenierter Funkwarte, gemeinsamem Druckablass und bis zu 22 Schauplätzen. Alle Premium-Räume und NACHTAKTE zentral |
 | **Crux** | 1.1.0 | Kreuzworträtsel aus deinem Lernstoff |
 | **Deep Dive** | 2.1.0 | Dein persönlicher Professor – lückenlos durch jedes Thema bis zur Prüfung |
 | **Delta** | 1.0.1 | DEAs und NEAs entwerfen, simulieren und erzeugen |
@@ -55,4 +55,4 @@ installierst – von hier, aus dem neuesten Release:
 - `plugins/<kennung>/` – Quelltext je Plugin (`manifest.json`, `index.html`, `app.js`, `stil.css`)
 - Releases – die signierten Pakete (`<kennung>-<version>.lyraplugin`) und `katalog.json`
 
-Clavis 2.5.7: [Anleitung und Übersicht](dokumentation/clavis/README.md) · [NULLMEILE](dokumentation/clavis/NULLMEILE.md) · [NACHTAKTE](dokumentation/clavis/NACHTAKTE.md) · [Die Schwarze Reserve](dokumentation/clavis/SCHWARZE-RESERVE.md). Alle Räume gehören zur zentralen Clavis-Installation.
+Clavis 2.5.8: [Anleitung und Übersicht](dokumentation/clavis/README.md) · [NULLMEILE](dokumentation/clavis/NULLMEILE.md) · [NACHTAKTE](dokumentation/clavis/NACHTAKTE.md) · [Die Schwarze Reserve](dokumentation/clavis/SCHWARZE-RESERVE.md). Alle Räume gehören zur zentralen Clavis-Installation.

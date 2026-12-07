@@ -242,8 +242,8 @@ Clavis.ArizonaKlang = function () {
         }
         else if (art === 'schott-fall' || art === 'schott-halt' || art === 'schott-abzug') {
             const abzug = art === 'schott-abzug';
-            const anschlag = art === 'schott-fall' ? 1.05 : abzug ? 2.30 : .72;
-            noise(abzug ? 1.52 : .66,.066,abzug ? 1180 : 490,-.46,'bandpass',.30,370);
+            const anschlag = art === 'schott-fall' ? 1.45 : abzug ? 3.14 : .72;
+            noise(abzug ? 1.88 : .84,.066,abzug ? 1180 : 490,-.46,'bandpass',abzug ? .84 : .47,370);
             noise(.31,.094,820,.20,'bandpass',anschlag,215);
             tone(122,.50,.092,-.30,51,anschlag,'triangle');
             tone(47,.74,.063,.17,34,anschlag + .03,'sine');
@@ -253,6 +253,17 @@ Clavis.ArizonaKlang = function () {
                 tone(634,.21,.066,.32,514,delay,'triangle');
                 tone(380,.32,.045,-.38,325,delay+.04);
             }
+        }
+        else if (art === 'druckablass') {
+            tone(173,.17,.078,.50,76);
+            noise(2.42,.082,1500,.54,'bandpass',.12,320);
+            noise(1.0,.047,470,-.42,'lowpass',1.14);
+            tone(357,.26,.040,.45,408,2.1,'triangle');
+        }
+        else if (art === 'druckstoss') {
+            noise(.31,.094,750,.38,'bandpass',0,251);
+            tone(83,.44,.085,.23,37,0,'triangle');
+            tone(164,.38,.034,-.38,112,.14);
         }
         else if (art === 'absorbieren' || art === 'relaisfrei') {
             const teile = art === 'absorbieren' ? 4 : 8;
